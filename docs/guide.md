@@ -5,7 +5,7 @@
 Iron Signal brings back the base builders of the late 90s and early 2000s: found a base, dig up ore, turn it into tanks and be faster than the
 other side. Whoever played such games back then can skip most of this page. Everybody else is ready after ten minutes.
 
-The pictures show version 46. The controls on the phone are still being worked on, so a button may move.
+The pictures show version 47.
 
 **Contents:** [Getting started](#getting-started) · [The screen](#the-screen) · [Controls](#controls) · [Your first base](#your-first-base) ·
 [Fighting](#fighting) · [The two sides](#the-two-sides) · [Units and buildings](#units-and-buildings) · [Maps](#maps) ·
@@ -47,23 +47,25 @@ before the first mission. It shows every step with an arrow, on the phone for fi
 
 ### On the phone and the tablet
 
-![The battlefield on the phone with eleven numbers](images/screen-phone-en.webp)
+![The battlefield on the phone with twelve numbers](images/screen-phone-en.webp)
 
 | | |
 | --- | --- |
-| **1** | Groups 1 to 4. **Hold** a number to store the selected units, tap it to call them, tap again to see where they are. |
-| **2** | Back to the base; select everybody in view |
-| **3** | Orders for the selected units: stop, guard the area, scatter, force an attack, force a move |
-| **4** | Clear the selection |
-| **5** | Fold the building list away and bring it back. A green dot says that something is ready. |
-| **6** | Frame: tap it, then drag a frame around several units |
-| **7** | Small map. Tap it to look there. |
-| **8** | Money and power |
-| **9** | Menu: pause, save, settings |
-| **10** | Repair, sell, section of the small map |
-| **11** | Building list. Drag it or use the arrows to see more. |
+| **1** | Your groups, up to four. Tap a number to call the group, tap again to see where it is. **Hold** it to store the present selection there instead. |
+| **2** | Plus: makes the selected units a new group |
+| **3** | Back to the base; select everybody in view |
+| **4** | Three dots: more orders for the selected units |
+| **5** | The orders behind it: stop, guard the area, scatter, force an attack, force a move |
+| **6** | Clear the selection |
+| **7** | Frame: tap it, then drag a frame around several units |
+| **8** | Fold the building list away and bring it back. A green dot says that something is ready. |
+| **9** | Small map. Tap it to look there. |
+| **10** | Money and power, beside it the menu: pause, save, settings |
+| **11** | Repair, sell, section of the small map |
+| **12** | Building list. Drag it or use the arrows to see more. **+3** on a picture: three more of the kind are ordered. |
 
-Hold one of the round order buttons for a moment, and it tells you its name.
+The buttons only appear when they are of use, most of them once something is selected. Hold one of the round order buttons for a
+moment, and it tells you its name.
 
 ## Controls
 
@@ -77,7 +79,8 @@ Hold one of the round order buttons for a moment, and it tells you its name.
 | Move the map | hold the right button and move, arrow keys, or drag with the middle button | drag with one finger |
 | Zoom | wheel | two fingers |
 | Build | click a picture in the list | tap a picture |
-| Pause a construction, then cancel it | right click the picture | hold the picture |
+| Order several units | click the picture several times | tap the picture several times |
+| Take one off again; at the last one pause, then cancel | right click the picture | hold the picture |
 
 In full screen you also scroll by moving the pointer to the edge.
 
@@ -110,8 +113,8 @@ The keys lie where they are on an English keyboard. On a German one, Y is the ke
 
 ## Your first base
 
-1. **Unfold the construction vehicle.** Select it, then click it once more. It becomes the construction yard, the heart of your base. Some
-   missions start with a finished base or without any.
+1. **Unfold the construction vehicle.** Select it, then click it once more. With some free room around it, it becomes the
+   construction yard, the heart of your base. Some missions start with a finished base or without any.
 2. **Power plant.** Without power nothing works properly. Watch the second number at the top: if you use more than you produce, everything is
    built more slowly, and radar, anti-aircraft guns and arc towers fail.
 3. **Ore refinery.** It comes with an ore truck that goes for ore by itself, and ore is money. Yellow ore is worth 25 a piece, colourful
@@ -126,7 +129,9 @@ phone, drag the outline to its place and tap the check mark.
 
 Some hints for the household:
 
-- One building, one kind of soldier and one vehicle can be in the works at the same time. The money is taken bit by bit while you build.
+- One building, one soldier and one vehicle can be in the works at the same time. The money is taken bit by bit while you build.
+- You can order up to 20 soldiers and 20 vehicles in advance, also of different kinds. They are built one after the other, and the number on
+  the picture says how many still wait. Buildings come one by one, because each needs its place.
 - A refinery stores 2000. Ore silos make room for more, otherwise your truck brings ore for nothing.
 - Selling a building gives half of its price back. In need, that is a quick way to money.
 - Repairing buildings costs little. Damaged vehicles go to the service depot.
