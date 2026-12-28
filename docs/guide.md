@@ -125,7 +125,8 @@ The keys lie where they are on an English keyboard. On a German one, Y is the ke
 ![Placing a building on the phone: green outline, check mark at the right](images/place-en.webp)
 
 **Placing a building:** when its picture says "Ready", click it again and choose a place beside your base where the outline is green. On the
-phone, drag the outline to its place and tap the check mark.
+phone, drag the outline to its place and tap the check mark. If there is no free place in view, the
+phone moves the view to the next one by itself.
 
 Some hints for the household:
 

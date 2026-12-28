@@ -128,7 +128,8 @@ Auf einer deutschen Tastatur beschriftet:
 ![Ein Gebäude auf dem Handy setzen: grüner Umriss, rechts der Haken](images/place-de.webp)
 
 **Ein Gebäude setzen:** Steht auf dem Bild "Fertig", klickst du es noch einmal an und suchst neben deiner Basis einen Platz, an dem der Umriss
-grün ist. Auf dem Handy ziehst du den Umriss an seinen Platz und tippst auf den Haken.
+grün ist. Auf dem Handy ziehst du den Umriss an seinen Platz und tippst auf den Haken. Ist im Bild
+kein Platz frei, springt die Ansicht am Handy von selbst zum nächsten.
 
 Tipps für den Haushalt:
 
