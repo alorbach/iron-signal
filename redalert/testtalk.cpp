@@ -1,5 +1,7 @@
 // Part of Iron Signal. Licensed under the same terms as Vanilla Conquer (GPLv3 with additional terms).
 #include "function.h"
+#include "hud.h"
+#include "orderlist.h"
 #include "scene3d.h"
 #include "sheet.h"
 #include "testtalk.h"
@@ -70,6 +72,39 @@ template <class LIST> static void Add_Own(std::string& out, LIST& list)
     }
 }
 
+// Own soldiers of one kind on the whole map, not only in the picture.
+static int Soldiers(RTTIType kind, int id)
+{
+    int count = 0;
+    for (int index = 0; kind == RTTI_INFANTRYTYPE && index < Infantry.Count(); index++) {
+        InfantryClass const* soldier = Infantry.Ptr(index);
+        count += !soldier->IsInLimbo && soldier->Strength > 0 && soldier->Is_Owned_By_Player() && soldier->Class->Type == id;
+    }
+    return count;
+}
+
+// The pictures in the building list that are in view, with the number of units that wait and of the soldiers there are.
+static std::string Cards(void)
+{
+    std::string out = "[";
+    for (int c = 0; c < SidebarClass::COLUMNS; c++) {
+        SidebarClass::StripClass const& strip = Map.Column[c];
+        for (int i = 0; i < strip.BuildableCount; i++) {
+            const RTTIType kind = strip.Buildables[i].BuildableType;
+            const int id = strip.Buildables[i].BuildableID;
+            TechnoTypeClass const* type = kind == RTTI_SPECIAL ? NULL : Fetch_Techno_Type(kind, id);
+            Render3D::Rect at;
+            if (type != NULL && Hud_Card_Place(type, at)) {
+                char line[96];
+                snprintf(line, sizeof(line), "%s[\"%s\",%d,%d,%d,%d]", out.size() > 1 ? "," : "", type->IniName, (int)(at.X + at.W / 2), (int)(at.Y + at.H / 2),
+                         Order_List_Count(kind, id), Soldiers(kind, id));
+                out += line;
+            }
+        }
+    }
+    return out + "]";
+}
+
 void Test_Talk(void)
 {
     static Uint32 last = 0;
@@ -93,7 +128,7 @@ void Test_Talk(void)
         Add_Own(out, Units);
         Add_Own(out, Infantry);
         Add_Own(out, Buildings);
-        out += "],\"training\":" + Training_Describe();
+        out += "],\"cards\":" + Cards() + ",\"training\":" + Training_Describe();
     }
     printf("STATE %s}\n", out.c_str());
     fflush(stdout);

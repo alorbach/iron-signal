@@ -2397,7 +2397,7 @@ float Scene3D_Scroll_Speed(void)
     return TheScene.Window.W * 0.12f * (10 - Bound((int)Options.ScrollRate, 0, 7));
 }
 
-bool Scene3D_Suggest_Place(float& px, float& py)
+bool Scene3D_Suggest_Place(float& px, float& py, bool may_scroll)
 {
     if (!Battle || Map.CursorSize == NULL || Map.PendingObjectPtr == NULL || Map.PendingObject == NULL) {
         return false;
@@ -2405,12 +2405,15 @@ bool Scene3D_Suggest_Place(float& px, float& py)
     const SpeedType loco = Map.PendingObjectPtr->What_Am_I() == RTTI_BUILDING ? ((BuildingClass*)Map.PendingObjectPtr)->Class->Speed : SPEED_NONE;
     const float edge = 12.0f * Touch_Place.Unit; // Not below the buttons.
     const float mx = TheScene.Window.X + TheScene.Window.W / 2, my = TheScene.Window.Y + TheScene.Window.H / 2;
-    float best = 1e9f;
+    float best = 1e9f, nearest = 1e9f;
+    int near_x = 0, near_y = 0; // The next place outside of the picture.
     for (int y = Map.MapCellY; y < Map.MapCellY + Map.MapCellHeight; y++) {
         for (int x = Map.MapCellX; x < Map.MapCellX + Map.MapCellWidth; x++) {
             float wx, wy;
-            if (!World_To_Window(TheScene, (x + 0.5f) * CELL_SIZE, (y + 0.5f) * CELL_SIZE, 0, wx, wy) || fabsf(wx - mx) > TheScene.Window.W / 2 - edge
-                || fabsf(wy - my) > TheScene.Window.H / 2 - edge || hypotf(wx - mx, wy - my) >= best) {
+            const bool is_in_view = World_To_Window(TheScene, (x + 0.5f) * CELL_SIZE, (y + 0.5f) * CELL_SIZE, 0, wx, wy) && fabsf(wx - mx) <= TheScene.Window.W / 2 - edge
+                                    && fabsf(wy - my) <= TheScene.Window.H / 2 - edge;
+            const float way = hypotf((x + 0.5f) * CELL_SIZE - TheScene.View.X, (y + 0.5f) * CELL_SIZE - TheScene.View.Y);
+            if (is_in_view ? hypotf(wx - mx, wy - my) >= best : !may_scroll || best < 1e9f || way >= nearest) {
                 continue;
             }
             const CELL cell = XY_Cell(x, y);
@@ -2424,12 +2427,19 @@ bool Scene3D_Suggest_Place(float& px, float& py)
                 const CELL front = cell + below * MAP_CELL_W;
                 good = (unsigned)front < MAP_CELL_TOTAL && Map[front].Cell_Building() == NULL;
             }
-            if (good) {
+            if (good && !is_in_view) {
+                nearest = way;
+                near_x = x;
+                near_y = y;
+            } else if (good) {
                 best = hypotf(wx - mx, wy - my);
                 px = wx;
                 py = wy;
             }
         }
+    }
+    if (best == 1e9f && nearest < 1e9f) { // Only the next picture knows where on the window it is.
+        Scene3D_Fit_View(near_x * CELL_LEPTON_W + CELL_LEPTON_W / 2, near_y * CELL_LEPTON_H + CELL_LEPTON_H / 2);
     }
     return best < 1e9f;
 }

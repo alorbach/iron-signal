@@ -41,7 +41,7 @@ int Scene3D_Used_Detail(void);
 
 // Place of an object in the window, for tests.
 // The window pixel of the free place for the pending building that is closest to the middle of the view.
-bool Scene3D_Suggest_Place(float& px, float& py);
+bool Scene3D_Suggest_Place(float& px, float& py, bool may_scroll);
 bool Scene3D_Window_Place(ObjectClass const* object, int& x, int& y);
 // The window pixel of a place on the ground. It may lie outside of the window; false if it is behind the camera.
 bool Scene3D_Coord_To_Window(COORDINATE coord, float& x, float& y);

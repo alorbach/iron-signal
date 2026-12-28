@@ -1,6 +1,7 @@
 // Part of Iron Signal. Licensed under the same terms as Vanilla Conquer (GPLv3 with additional terms).
 #include "function.h"
 #include "netauto.h"
+#include "orderlist.h"
 #include "netsafe.h"
 #include "common/framelimit.h"
 #ifdef NETWORKING
@@ -565,8 +566,17 @@ static void Play(void)
         }
         Place_Building();
         Produce(RTTI_BUILDING, RTTI_BUILDINGTYPE, plan[Random(Frame < 1500 ? 5 : (int)(sizeof(plan) / sizeof(plan[0])))]);
-        Produce(RTTI_INFANTRY, RTTI_INFANTRYTYPE, Random(2) ? INFANTRY_E1 : INFANTRY_E3);
-        Produce(RTTI_UNIT, RTTI_UNITTYPE, Random(UNIT_COUNT));
+        // Without its building a unit would never come out and block the factory for good.
+        if (PlayerPtr->ActiveBScan & (STRUCTF_BARRACKS | STRUCTF_TENT)) {
+            Produce(RTTI_INFANTRY, RTTI_INFANTRYTYPE, Random(2) ? INFANTRY_E1 : INFANTRY_E3);
+        }
+        if (PlayerPtr->ActiveBScan & STRUCTF_WEAP) {
+            Produce(RTTI_UNIT, RTTI_UNITTYPE, Random(UNIT_COUNT));
+        }
+        if (Random(3) == 0) { // Several at once, like a player who taps more often.
+            Order_List_Add(RTTI_INFANTRYTYPE, Random(2) ? INFANTRY_E1 : INFANTRY_E3);
+            Order_List_Add(RTTI_UNITTYPE, Random(UNIT_COUNT));
+        }
     }
 
     if (Frame % 60 == 50) {

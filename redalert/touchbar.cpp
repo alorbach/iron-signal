@@ -588,8 +588,14 @@ void Touch_Bar_Draw(float seconds)
     }
     IsShown = true;
     HasOrders = Own_Selection();
-    if (Map.PendingObject != NULL && !IsPlacing) { // The footprint appears before a finger points anywhere.
-        Scene3D_Suggest_Place(Touch_X, Touch_Y);
+    // The footprint appears before a finger points anywhere. Without a free place in the picture the view moves to the next one.
+    static int looks = 0;
+    if (Map.PendingObject == NULL) {
+        looks = 4;
+    } else if (looks > 0 && Scene3D_Suggest_Place(Touch_X, Touch_Y, looks == 4)) {
+        looks = 0;
+    } else if (looks > 0) {
+        looks--;
     }
     IsPlacing = Map.PendingObject != NULL || Map.IsTargettingMode != SPC_NONE;
     if (!HasOrders || IsPlacing) {
