@@ -9,5 +9,8 @@ curl -sSfL -o gradle.zip "https://services.gradle.org/distributions/gradle-$VERS
 echo "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531  gradle.zip" | sha256sum -c --quiet -
 unzip -q gradle.zip && rm gradle.zip && mv "gradle-$VERSION" "$1"
 (set +o pipefail; yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK" > /dev/null)
-ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK JOBS=${JOBS:-4} bash "$here/fetch-deps.sh"
+export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK
+JOBS=${JOBS:-4} bash "$here/fetch-deps.sh"
 echo "cmake.dir=/usr" >> "$here/local.properties"
+# The runners of GitHub name an older NDK in this variable, and app/build.gradle follows it in the later steps of the job.
+if [ -n "${GITHUB_ENV:-}" ]; then echo "ANDROID_NDK_HOME=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"; fi
