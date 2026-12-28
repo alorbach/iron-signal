@@ -9,7 +9,7 @@ const de = {
   engineFailed: 'Das Spiel wurde wegen eines Fehlers beendet. Lade die Seite neu, um weiterzuspielen.',
   dataFailed: 'Die Spieldaten konnten nicht geladen werden. Prüfe die Verbindung und lade die Seite neu.',
 
-  beta: 'Interner Betatest', getApp: size => `Android-App (${size} MB)`,
+  getApp: size => `Android-App (${size} MB)`,
   newApp: 'Neue Version laden', newAppTitle: 'Neue Version verfügbar', newAppGo: 'Laden',
   newAppText: size => `Dein Browser lädt die Datei (${size} MB). Öffne sie danach und bestätige die Aktualisierung. Dein Kampagnenfortschritt bleibt erhalten.`,
   legal: { imprint: 'Impressum', privacy: 'Datenschutz', licences: 'Lizenzen' }, legalFailed: 'Die Seite ließ sich nicht laden.',
@@ -129,7 +129,7 @@ const en = {
   engineFailed: 'The game stopped because of an error. Reload the page to go on playing.',
   dataFailed: 'The game data could not be loaded. Check the connection and reload the page.',
 
-  beta: 'Internal beta test', getApp: size => `Android app (${size} MB)`,
+  getApp: size => `Android app (${size} MB)`,
   newApp: 'Get the new version', newAppTitle: 'New version available', newAppGo: 'Download',
   newAppText: size => `Your browser downloads the file (${size} MB). Then open it and confirm the update. Your campaign progress is kept.`,
   legal: { imprint: 'Legal notice', privacy: 'Privacy', licences: 'Licences' }, legalFailed: 'The page could not be loaded.',

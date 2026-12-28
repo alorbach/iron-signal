@@ -133,7 +133,6 @@ input::placeholder { color: #98948a; }
 .get-app.newer { opacity: 1; padding: 0 16px; border-radius: 22px; background: var(--signal); color: var(--signal-text); font-weight: 600; text-shadow: none; box-shadow: 0 6px 18px #000a; }
 .get-app:hover, .get-app:focus-visible { opacity: 1; text-decoration: underline; }
 .get-app .icon { width: 18px; height: 18px; }
-.beta { width: fit-content; margin: 0; padding: 5px 12px; border: 1px solid #f2c14e; border-radius: 6px; background: #15120be0; color: #f2c14e; font-size: 1rem; font-weight: 600; letter-spacing: .04em; }
 .notes { display: grid; gap: 8px; width: min(300px, 100%); margin-bottom: 12px; }
 .rating { margin: 0; text-wrap: balance; font-size: .8125rem; line-height: 1.35; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 .home nav { display: grid; gap: 12px; width: min(300px, 100%); }

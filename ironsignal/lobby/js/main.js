@@ -164,7 +164,7 @@ function showHome() {
   };
   update();
   show('home', h('main.screen.home', {}, titlePicture(), h('h1', {}, 'IRON SIGNAL'),
-    h('div.section', {}, h('div.notes', {}, h('p.beta.cond', {}, t.beta), h('p.rating', {}, h('b', {}, t.rating[0]), ' ', t.rating[1])), h('nav', {}, button(t.online, () => { state.alone = false; enter(); }, 'main'), single, options), load), legal, link), update);
+    h('div.section', {}, h('div.notes', {}, h('p.rating', {}, h('b', {}, t.rating[0]), ' ', t.rating[1])), h('nav', {}, button(t.online, () => { state.alone = false; enter(); }, 'main'), single, options), load), legal, link), update);
 }
 
 /* Playing alone */
