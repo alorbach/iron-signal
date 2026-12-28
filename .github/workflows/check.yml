@@ -23,6 +23,11 @@ jobs:
       - run: node --test ironsignal/tests/lobby_test.mjs
       - run: python3 ironsignal/tests/unpack_test.py
       - run: python3 ironsignal/tests/legal_test.py
+      - name: The Python packages of the data build install in this runner
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install -q --only-binary=:all: --require-hashes -r ironsignal/data/requirements.txt
+          "$RUNNER_TEMP/py/bin/python" -c 'import numpy, scipy, PIL, soundfile'
 
   browser:
     runs-on: ubuntu-24.04
