@@ -208,7 +208,7 @@ bool Is_Done(int step)
 {
     switch (step) {
     case LOOK:
-        return Moved >= 7;
+        return Moved >= std::max(2, std::min(7, (int)Map.TacLeptonWidth / CELL_LEPTON_W / 5)); // Closer up a finger gets less far.
     case ZOOM:
         return abs(Map.TacLeptonWidth - Width) > Width / 10;
     case SELECT:
