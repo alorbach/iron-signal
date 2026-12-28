@@ -21,13 +21,17 @@ async function show(name) {
   }
   text.querySelector('h1')?.remove(); // The sheet has it as its title.
   text.className = 'legal-text';
-  // The app shows no other pages, the browser of the device does.
-  if (platform.isApp) {
-    text.addEventListener('click', event => {
-      const link = event.target.closest('a');
-      if (link) { event.preventDefault(); platform.openPage(link.href); }
-    });
-  }
+  text.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    const way = link?.getAttribute('href');
+    if (way?.startsWith('#')) { // Further down in the same text. The address of the game stays as it is.
+      event.preventDefault();
+      text.querySelector(`#${CSS.escape(way.slice(1))}`)?.scrollIntoView();
+    } else if (link && platform.isApp) { // The app shows no other pages, the browser of the device does.
+      event.preventDefault();
+      platform.openPage(link.href);
+    }
+  });
   sheet(t.legal[name], text, { dismiss: t.close });
 }
 

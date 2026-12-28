@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Part of Iron Signal. Licensed under the same terms as Vanilla Conquer (GPLv3 with additional terms).
-"""Checks that the page with the licences names the way to the source code:  python3 ironsignal/tests/legal_test.py"""
+"""Checks the licences page and the links within the legal texts:  python3 ironsignal/tests/legal_test.py"""
 import subprocess
 import sys
 import tempfile
@@ -43,6 +43,15 @@ class Licences(unittest.TestCase):
             self.assertIn(f'href="{legal.REPOSITORY}/tree/{"a" * 40}"', text)
             self.assertNotIn("/tree/", legal.licences(language, legal.REPOSITORY, None))
             self.assertNotIn("/tree/", legal.licences(language, "https://example.org/source", "a" * 40))
+
+
+class Texts(unittest.TestCase):
+    def test_link_within_the_page(self):
+        text = legal.markdown("See [the end](#who-it-is-für).\n\n## Who it is, für")
+        self.assertIn('<a href="#who-it-is-für">the end</a>', text)
+        self.assertIn('<h2 id="who-it-is-für">Who it is, für</h2>', text)
+        with self.assertRaises(SystemExit):
+            legal.markdown("See [the end](#nowhere).")
 
 
 if __name__ == "__main__":

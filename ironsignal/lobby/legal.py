@@ -58,10 +58,15 @@ def link(address, text=None):
     return f'<a href="{html.escape(address)}" target="_blank" rel="noopener noreferrer">{html.escape(text or address)}</a>'
 
 
+def anchor(title):
+    return re.sub(r"\W+", "-", title.lower()).strip("-")
+
+
 def inline(text):
-    """**bold** and [text](https address), everything else stays text."""
+    """**bold**, [text](https address) and [text](#title-on-the-same-page), everything else stays text."""
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
+    text = re.sub(r"\[([^\]]+)\]\((#[\w-]+)\)", r'<a href="\2">\1</a>', text)
     return re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", lambda found: link(html.unescape(found[2]), html.unescape(found[1])), text)
 
 
@@ -72,12 +77,16 @@ def markdown(text):
         lines = block.splitlines()
         title = re.fullmatch(r"(#{1,3}) (.+)", block)
         if title:
-            parts.append(f"<h{len(title[1])}>{inline(title[2])}</h{len(title[1])}>")
+            parts.append(f'<h{len(title[1])} id="{anchor(title[2])}">{inline(title[2])}</h{len(title[1])}>')
         elif all(line.startswith("- ") for line in lines):
             parts.append("<ul>" + "".join(f"<li>{inline(line[2:])}</li>" for line in lines) + "</ul>")
         else:
             parts.append("<p>" + "<br>".join(inline(line) for line in lines) + "</p>")
-    return "\n".join(parts)
+    content = "\n".join(parts)
+    lost = set(re.findall(r'<a href="#([^"]+)"', content)) - set(re.findall(r'<h\d id="([^"]+)"', content))
+    if lost:
+        sys.exit(f"No title for the link to #{', #'.join(sorted(lost))}")
+    return content
 
 
 def fill(text, values, name):
