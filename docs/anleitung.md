@@ -5,7 +5,7 @@
 Iron Signal holt die Aufbau-Strategiespiele der späten 90er und frühen 2000er zurück: Basis gründen, Erz abbauen, daraus Panzer machen und
 schneller sein als der Gegner. Wer damals gespielt hat, kann das meiste hier überblättern. Alle anderen sind nach zehn Minuten dabei.
 
-Die Bilder zeigen Version 46. An der Bedienung auf dem Handy wird noch gearbeitet, eine Taste kann also umziehen.
+Die Bilder zeigen Version 47.
 
 **Inhalt:** [Loslegen](#loslegen) · [Der Bildschirm](#der-bildschirm) · [Bedienung](#bedienung) · [Deine erste Basis](#deine-erste-basis) ·
 [Kämpfen](#kämpfen) · [Die zwei Seiten](#die-zwei-seiten) · [Einheiten und Gebäude](#einheiten-und-gebäude) · [Karten](#karten) ·
@@ -49,23 +49,25 @@ kurze Einführung. Sie zeigt jeden Schritt mit einem Pfeil, auf dem Handy für F
 
 ### Auf Handy und Tablet
 
-![Das Schlachtfeld auf dem Handy mit elf Nummern](images/screen-phone-de.webp)
+![Das Schlachtfeld auf dem Handy mit zwölf Nummern](images/screen-phone-de.webp)
 
 | | |
 | --- | --- |
-| **1** | Gruppen 1 bis 4. Eine Zahl **halten** speichert die ausgewählten Einheiten, antippen ruft sie, noch einmal antippen zeigt, wo sie sind. |
-| **2** | Zurück zur Basis; alle im Bild auswählen |
-| **3** | Befehle für die Auswahl: anhalten, Umgebung bewachen, ausschwärmen, Angriff erzwingen, Bewegung erzwingen |
-| **4** | Auswahl aufheben |
-| **5** | Bauleiste einklappen und zurückholen. Ein grüner Punkt sagt, dass etwas fertig ist. |
-| **6** | Rahmen: antippen, dann einen Rahmen um mehrere Einheiten ziehen |
-| **7** | Übersichtskarte. Antippen schaut dorthin. |
-| **8** | Geld und Strom |
-| **9** | Menü: Pause, Speichern, Einstellungen |
-| **10** | Reparieren, verkaufen, Ausschnitt der Übersichtskarte |
-| **11** | Bauleiste. Mehr davon siehst du durch Ziehen oder mit den Pfeilen. |
+| **1** | Deine Gruppen, bis zu vier. Eine Zahl antippen ruft die Gruppe, noch einmal antippen zeigt, wo sie ist. **Halten** speichert stattdessen die jetzige Auswahl dort. |
+| **2** | Plus: macht aus der Auswahl eine neue Gruppe |
+| **3** | Zurück zur Basis; alle im Bild auswählen |
+| **4** | Drei Punkte: weitere Befehle für die Auswahl |
+| **5** | Die Befehle dahinter: anhalten, Umgebung bewachen, ausschwärmen, Angriff erzwingen, Bewegung erzwingen |
+| **6** | Auswahl aufheben |
+| **7** | Rahmen: antippen, dann einen Rahmen um mehrere Einheiten ziehen |
+| **8** | Bauleiste einklappen und zurückholen. Ein grüner Punkt sagt, dass etwas fertig ist. |
+| **9** | Übersichtskarte. Antippen schaut dorthin. |
+| **10** | Geld und Strom, daneben das Menü: Pause, Speichern, Einstellungen |
+| **11** | Reparieren, verkaufen, Ausschnitt der Übersichtskarte |
+| **12** | Bauleiste. Mehr davon siehst du durch Ziehen oder mit den Pfeilen. **+3** auf einem Bild: Drei weitere davon sind bestellt. |
 
-Halte eine der runden Befehlstasten kurz, dann nennt sie ihren Namen.
+Die Tasten erscheinen nur, wenn sie etwas nützen, die meisten erst mit einer Auswahl. Halte eine der runden Befehlstasten kurz, dann nennt sie
+ihren Namen.
 
 ## Bedienung
 
@@ -79,7 +81,8 @@ Halte eine der runden Befehlstasten kurz, dann nennt sie ihren Namen.
 | Karte bewegen | rechte Taste halten und bewegen, Pfeiltasten oder mit der mittleren Taste ziehen | mit einem Finger ziehen |
 | Zoomen | Mausrad | zwei Finger |
 | Bauen | Bild in der Leiste anklicken | Bild antippen |
-| Bau anhalten, danach abbrechen | Rechtsklick auf das Bild | Bild halten |
+| Mehrere Einheiten bestellen | Bild mehrmals anklicken | Bild mehrmals antippen |
+| Eine wieder abbestellen; die letzte anhalten, danach abbrechen | Rechtsklick auf das Bild | Bild halten |
 
 Im Vollbild scrollst du auch, wenn du den Zeiger an den Rand schiebst.
 
@@ -112,8 +115,8 @@ Auf einer deutschen Tastatur beschriftet:
 
 ## Deine erste Basis
 
-1. **Baufahrzeug aufbauen.** Auswählen und noch einmal anklicken. Daraus wird der Bauhof, das Herz deiner Basis. Manche Missionen beginnen mit
-   einer fertigen Basis oder ganz ohne.
+1. **Baufahrzeug aufbauen.** Auswählen und noch einmal anklicken. Mit etwas Platz ringsum wird daraus der Bauhof, das Herz
+   deiner Basis. Manche Missionen beginnen mit einer fertigen Basis oder ganz ohne.
 2. **Kraftwerk.** Ohne Strom läuft nichts richtig. Achte oben auf die zweite Zahl: Verbrauchst du mehr, als du erzeugst, wird alles langsamer
    gebaut, und Radar, Flak und Lichtbogentürme fallen aus.
 3. **Erzraffinerie.** Zu ihr gehört ein Erzlaster, der von allein Erz holt, und Erz ist Geld. Gelbes Erz bringt 25 je Brocken, bunte Edelsteine
@@ -129,7 +132,9 @@ grün ist. Auf dem Handy ziehst du den Umriss an seinen Platz und tippst auf den
 
 Tipps für den Haushalt:
 
-- Ein Gebäude, eine Sorte Soldaten und ein Fahrzeug können gleichzeitig in Arbeit sein. Das Geld geht nach und nach während des Baus ab.
+- Ein Gebäude, ein Soldat und ein Fahrzeug können gleichzeitig in Arbeit sein. Das Geld geht nach und nach während des Baus ab.
+- Bis zu 20 Soldaten und 20 Fahrzeuge kannst du im Voraus bestellen, auch verschiedene. Sie werden nacheinander gebaut, die Zahl auf dem
+  Bild sagt, wie viele noch warten. Gebäude gibt es nur einzeln, weil jedes seinen Platz braucht.
 - Eine Raffinerie fasst 2000. Erzsilos schaffen mehr Platz, sonst bringt dein Laster das Erz umsonst.
 - Verkaufte Gebäude bringen den halben Preis zurück. In der Not ist das schnelles Geld.
 - Gebäude zu reparieren kostet wenig. Beschädigte Fahrzeuge fahren in die Werkstatt.
