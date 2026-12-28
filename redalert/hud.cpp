@@ -437,12 +437,21 @@ void Hud_Draw_Head(Area const& at)
     }
 }
 
-void Hud_Add_Card(Render3D::Card const& card, TechnoTypeClass const* type, int cost)
+void Hud_Add_Card(Render3D::Card const& card, TechnoTypeClass const* type, int cost, int waiting)
 {
     const Spot spot = {card.Target, card.Clip, type, cost};
     Cards.push_back(spot);
+    const bool is_whole = card.Target.Y >= card.Clip.Y - 1 && card.Target.Y + card.Target.H <= card.Clip.Y + card.Clip.H + 1;
+    if (Hud_Ready() && waiting > 0 && is_whole) {
+        const float size = card.Target.H * 0.3f;
+        const std::string text = "+" + Number(waiting);
+        const float w = Hud_Text_Width(text.c_str(), size) + size * 0.5f;
+        const Area back = {card.Target.X + size * 0.15f, card.Target.Y + card.Target.H * 0.36f, w, size * 1.1f};
+        Box(back, size * 0.2f, 0xFF60BCE4, 0xFF3C90C0);
+        Hud_Text(back.X + w / 2, back.Y + back.H / 2, size, 0xFF101820, text.c_str(), 0);
+    }
     // The price, unless the plate with the state covers this place or the list moves.
-    if (!Hud_Ready() || card.State != 0 || card.Done < 1 || card.Target.Y < card.Clip.Y - 1 || card.Target.Y + card.Target.H > card.Clip.Y + card.Clip.H + 1) {
+    if (!Hud_Ready() || card.State != 0 || card.Done < 1 || !is_whole) {
         return;
     }
     const float size = card.Target.H * 0.19f, pad = size * 0.3f;

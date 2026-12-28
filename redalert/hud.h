@@ -55,8 +55,8 @@ void Hud_Plate(Render3D::Rect const& at, float cut, bool lit = false);
 // Money and power.
 void Hud_Draw_Head(Render3D::Rect const& at);
 
-// A building button was added at this place.
-void Hud_Add_Card(Render3D::Card const& card, TechnoTypeClass const* type, int cost);
+// A building button was added at this place. "waiting" more of the kind are ordered, see orderlist.h.
+void Hud_Add_Card(Render3D::Card const& card, TechnoTypeClass const* type, int cost, int waiting);
 // Where the button of this type is in the current picture. False if it is not in view.
 bool Hud_Card_Place(TechnoTypeClass const* type, Render3D::Rect& at);
 // The same for a special weapon.

@@ -4,6 +4,7 @@
 #include "translate.h"
 #include "sharptext.h"
 #include "touchbar.h"
+#include "orderlist.h"
 #include "training.h"
 #include "hud.h"
 #include "sheet.h"
@@ -62,6 +63,7 @@ const float TURN = 6.2831853f;
 const float SIN_PITCH = 0.819f; // The ground looks shorter by this factor.
 const float NEAREST = 9.0f;     // Visible width in cells, for a window of the shape EVEN_SHAPE.
 const float FARTHEST = 64.0f;
+const float PHONE_START = 16.0f;
 
 bool Available = false;
 bool Battle = false;
@@ -1589,7 +1591,10 @@ void Add_Cards(const Panel& bar)
                     card.State = factory->Is_Building() ? 0 : 2;
                 }
             } else {
-                card.IsDark = PlayerPtr->Fetch_Factory(kind) != NULL || PlayerPtr->Is_Hack_Prevented(kind, id);
+                // A unit can be ordered while another one is built, see orderlist.h.
+                FactoryClass* busy = PlayerPtr->Fetch_Factory(kind);
+                card.IsDark = PlayerPtr->Is_Hack_Prevented(kind, id)
+                              || (busy != NULL && (kind == RTTI_BUILDINGTYPE || (!busy->Is_Building() && !busy->Has_Completed())));
             }
             float y = (float)(strip.Y + i * Strip::OBJECT_HEIGHT * RESFACTOR);
             if (strip.IsScrolling) {
@@ -1604,7 +1609,7 @@ void Add_Cards(const Panel& bar)
             if (is_special) {
                 Hud_Add_Special(card, id);
             } else {
-                Hud_Add_Card(card, type, type->Cost_Of() * PlayerPtr->CostBias);
+                Hud_Add_Card(card, type, type->Cost_Of() * PlayerPtr->CostBias, Order_List_Count(kind, id));
             }
         }
     }
@@ -2139,7 +2144,9 @@ Scene* Picture(int width, int height, Video3DLayout& layout)
             const float right = is_beside ? Hud_Place.Radar.X : std::min(Touch_Place.Right, Hud_Place.Head.X);
             const float top = Training_Draw(Render3D::Rect{start, unit, std::min(right, Hud_Place.Head.X) - unit - start, 0}, 3.2f * unit, seconds);
             Hud_Draw_Texts(start, top, right - 2 * unit, 3.4f * unit);
-            const float low = Touch_Place.Bottom - Touch_Place.Step * 1.2f;
+            float x, y, radius;
+            const bool is_open = Touch_Bar_Place("stop", x, y, radius); // The rare orders have a row of their own.
+            const float low = Touch_Place.Bottom - Touch_Place.Step * (is_open ? 2.25f : 1.2f);
             float free = Touch_Place.Right - start - Touch_Place.Step * 1.15f;
             if (is_beside && Hud_Place.Radar.Y + Hud_Place.Radar.H > low - 3.4f * unit * 4.3f) { // Room for three lines.
                 free = std::min(free, Hud_Place.Radar.X - unit - start);
@@ -2282,6 +2289,18 @@ void Scene3D_Show(bool battle)
         memset(Sight, 0, sizeof(Sight));
         Tracks.clear();
         LastFrame = -1;
+    }
+    static bool is_first = true;
+    if (battle && is_first) {
+        // Soldiers are tiny on a phone at the usual start. Whoever wants another zoom keeps it for the next battles.
+        is_first = false;
+        int w, h;
+        float unit;
+        Get_Window_Pixels(w, h, unit);
+        if (Touch_Is_Used && std::min(w, h) < 90 * unit) {
+            ZoomCells = ZoomGoal = PHONE_START;
+            Scene3D_Fit_View();
+        }
     }
     if (ZoomBefore > 0) { // Before the next battle looks for its first place.
         ZoomCells = ZoomGoal = ZoomBefore;

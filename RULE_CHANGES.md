@@ -51,11 +51,20 @@ These do not change the simulation:
 
 - At the same zoom every window shows the same amount of ground, whatever its shape. The
   zoom limits are the same everywhere.
-- Touch players get buttons for the keys of computer players: groups 1 to 4 (hold to store),
-  home, select all, stop, guard, scatter, force attack and force move. The buttons press the
-  same keys, so the orders are the same.
+- Touch players get buttons for the keys of computer players: groups 1 to 4 (the plus stores the
+  selection as the next free one, holding a number replaces it), home, select all and, behind
+  the three dots, stop, guard, scatter, force attack and force move. The buttons press the same
+  keys, so the orders are the same.
 - Selecting never takes units in unexplored land. In the original a frame or "select all in view"
   marked enemies there and gave them away.
+
+## Several units at once
+
+More clicks or taps on the picture of a unit order more of them, also of different kinds. The number on the picture says how
+many still wait; a right click, or holding on touch, takes one off again before it puts the present one on hold. The interface
+orders the next unit when the factory is free, up to 20 for each kind of factory. Building times, prices and the rule of one
+unit at a time stay as they are, and it is the same on touch and on the computer. In the original every unit needs a click of
+its own when the one before is done. Buildings still come one by one.
 
 ## Mouse and keyboard
 

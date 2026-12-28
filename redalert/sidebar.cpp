@@ -75,6 +75,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "function.h"
+#include "orderlist.h"
 #include "minimap.h"
 #include "scene3d.h"
 #include "factory.h"
@@ -277,6 +278,7 @@ void SidebarClass::Init_Clear(void)
 
     Column[0].Init_Clear();
     Column[1].Init_Clear();
+    Order_List_Clear();
 
     Activate(false);
 }
@@ -834,6 +836,8 @@ void SidebarClass::AI(KeyNumType& input, int x, int y)
         PowerClass::AI(input, x, y);
         return;
     }
+
+    Order_List_AI();
 
     /*
     **	Toggle the sidebar in and out with the <TAB> key.
@@ -2115,7 +2119,9 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType& ke
             /*
             **	A right mouse button signals "cancel".
             */
-            if (flags & RIGHTPRESS) {
+            if ((flags & RIGHTPRESS) && Order_List_Remove(otype, oid)) {
+                Speak(VOX_CANCELED); // First what only waits.
+            } else if (flags & RIGHTPRESS) {
 
                 /*
                 **	If production is in progress, put it on hold. If production is already
@@ -2148,7 +2154,9 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType& ke
                 }
             }
 
-            if (flags & LEFTPRESS) {
+            if ((flags & LEFTPRESS) && Order_List_Add(otype, oid)) {
+                Sound_Effect(VOC_CLICK);
+            } else if (flags & LEFTPRESS) {
 
                 /*
                 **	If there is already a factory attached to this strip but the player didn't click
@@ -2245,6 +2253,7 @@ int SidebarClass::StripClass::SelectClass::Action(unsigned flags, KeyNumType& ke
                         OutList.Add(EventClass(EventClass::PRODUCE,
                                                Strip->Buildables[index].BuildableType,
                                                Strip->Buildables[index].BuildableID));
+                        Order_List_Started(otype);
                     }
                 }
             }
