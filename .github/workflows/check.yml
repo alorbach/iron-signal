@@ -22,6 +22,7 @@ jobs:
       - run: ctest --test-dir build --output-on-failure
       - run: node --test ironsignal/tests/lobby_test.mjs
       - run: python3 ironsignal/tests/unpack_test.py
+      - run: python3 ironsignal/tests/legal_test.py
 
   browser:
     runs-on: ubuntu-24.04

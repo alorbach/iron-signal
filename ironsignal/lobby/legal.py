@@ -6,18 +6,21 @@
 
 The licences are always there. Legal notice and privacy policy only come with the second folder, which belongs into no
 repository because it names a person: impressum.de.md, impressum.en.md, datenschutz.de.md, datenschutz.en.md and
-values.json. The names in values.json replace {{NAME}} and so on in the texts. SOURCE is the https address of the source code.
+values.json. The names in values.json replace {{NAME}} and so on in the texts. SOURCE is the https address of the source code,
+if that is not REPOSITORY. On GitHub the page also names the commit, which has to be pushed before anybody gets the version.
 """
 import html
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEXTS = {"imprint": "impressum", "privacy": "datenschutz"}
+REPOSITORY = "https://github.com/alorbach/iron-signal"
 OPENAL = "https://github.com/kcat/openal-soft/archive/refs/tags/1.24.3.tar.gz"  # The version of android/fetch-deps.sh.
 # Name of the part, where it is used, licence, file.
 PARTS = [
@@ -37,7 +40,7 @@ WORDS = {
         "about": "Iron Signal ist kein Produkt von Electronic Arts und wird von Electronic Arts weder unterstützt noch geprüft. Das Programm ist eine "
                  "veränderte Fassung von Vanilla Conquer, das auf dem von Electronic Arts veröffentlichten Quellcode beruht. Es steht unter der GPL, "
                  "Version 3, mit zusätzlichen Bedingungen und kommt ohne jede Gewährleistung.",
-        "link": "Den Quellcode des Programms bekommst du hier: {}", "none": "Der Quellcode ist noch nicht veröffentlicht. Diese Fassung ist nur für den internen Betatest.",
+        "link": "Den Quellcode des Programms bekommst du hier: {}", "commit": "Diese Fassung ist aus dem Stand {} gebaut.",
         "openal": "Die Android-App enthält OpenAL Soft unverändert als eigene Datei libopenal.so. Den Quellcode bekommst du hier: {}",
     },
     "en": {
@@ -45,7 +48,7 @@ WORDS = {
         "about": "Iron Signal is not a product of Electronic Arts and is neither endorsed nor reviewed by Electronic Arts. The program is a modified "
                  "version of Vanilla Conquer, which is based on the source code that Electronic Arts released. It is licensed under the GPL, version 3, "
                  "with additional terms, and comes without any warranty.",
-        "link": "You get the source code of the program here: {}", "none": "The source code has not been published yet. This version is only for the internal beta test.",
+        "link": "You get the source code of the program here: {}", "commit": "This version was built from the state {}.",
         "openal": "The Android app contains OpenAL Soft unchanged as a file of its own, libopenal.so. You get its source code here: {}",
     },
 }
@@ -94,12 +97,27 @@ def page(language, title, content, is_private=False):
             f'<p><a href="../">Iron Signal</a></p>\n</body>\n</html>\n')
 
 
-def licences(language, source):
+def commit():
+    """The commit this tree is at, or None when files differ from it or this is no checkout."""
+    def git(*words):
+        return subprocess.run(["git", "-C", str(ROOT), *words], capture_output=True, text=True, check=True).stdout.strip()
+    try:
+        if Path(git("rev-parse", "--show-toplevel")).resolve() != ROOT or git("status", "--porcelain", "--untracked-files=no"):
+            return None
+        return git("rev-parse", "HEAD")
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def licences(language, source, state):
     words = WORDS[language]
+    way = words["link"].format(link(source))
+    if state and source.startswith("https://github.com/"):
+        way += "<br>" + words["commit"].format(link(f"{source.rstrip('/')}/tree/{state}", state[:10]))
     credits = markdown((HERE / "credits.txt").read_text("utf-8").split("\n", 1)[1])
     texts = "\n".join(f"<details><summary>{html.escape(name)} <span>{html.escape(licence)}</span></summary>\n<pre>{html.escape(file.read_text('utf-8'))}</pre></details>"
                       for name, licence, file in PARTS)
-    return (f"<h1>{words['title']}</h1>\n<p>{words['about']}</p>\n<h2>{words['source']}</h2>\n<p>{words['link'].format(link(source)) if source else words['none']}</p>\n"
+    return (f"<h1>{words['title']}</h1>\n<p>{words['about']}</p>\n<h2>{words['source']}</h2>\n<p>{way}</p>\n"
             f"<p>{words['openal'].format(link(OPENAL))}</p>\n<h2>{words['credits']}</h2>\n<div lang=\"en\">{credits}</div>\n<h2>{words['parts']}</h2>\n<div lang=\"en\">{texts}</div>")
 
 
@@ -109,12 +127,13 @@ def main():
     target = Path(sys.argv[1]) / "legal"
     texts = Path(sys.argv[2]) if len(sys.argv) == 3 and sys.argv[2] else None
     values = json.loads((texts / "values.json").read_text("utf-8")) if texts else {}
-    source = values.get("SOURCE") or None
-    if source and not re.fullmatch(r"https://\S+", source):
+    source = values.get("SOURCE") or REPOSITORY
+    if not re.fullmatch(r"https://\S+", source):
         sys.exit("SOURCE in values.json has to be an https address")
+    state = commit()
     pages = {}
     for language, end in (("de", ""), ("en", ".en")):
-        pages[f"licences{end}.html"] = page(language, WORDS[language]["title"], licences(language, source))
+        pages[f"licences{end}.html"] = page(language, WORDS[language]["title"], licences(language, source, state))
         for name, file in TEXTS.items() if texts else ():
             text = fill((texts / f"{file}.{language}.md").read_text("utf-8"), values, f"{file}.{language}.md")
             pages[f"{name}{end}.html"] = page(language, re.search(r"^# (.+)$", text, re.M)[1], markdown(text), True)
@@ -124,7 +143,7 @@ def main():
         (target / name).write_text(content, "utf-8")
     shutil.copyfile(HERE / "legal.css", target / "legal.css")
     (target / "info.json").write_text(json.dumps({"pages": [*(TEXTS if texts else ()), "licences"]}) + "\n")
-    print(f"Legal pages: {', '.join(sorted(pages))}")
+    print(f"Legal pages: {', '.join(sorted(pages))}; source code: {state or 'no commit named, the files differ from it'}")
 
 
 if __name__ == "__main__":

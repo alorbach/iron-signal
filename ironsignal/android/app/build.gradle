@@ -217,6 +217,7 @@ abstract class PackLobby extends DefaultTask {
 }
 
 def packLobby = tasks.register('packLobby', PackLobby) {
+    outputs.upToDateWhen { false } // legal.py names the commit, and Gradle does not see a new one.
     source = new File(repoRoot, 'ironsignal/lobby')
     legalFolder = legalTexts == null ? '' : rootProject.file(legalTexts).path
     legal.from(new File(repoRoot, 'License.txt'))

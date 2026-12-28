@@ -33,8 +33,9 @@ not show the link. `app.py <apk> <site> <address>` leaves the app out and names 
 
 `legal.py` writes them into `legal/`: licences and the way to the source code always, legal notice and privacy policy only from
 `IRONSIGNAL_LEGAL=<folder>` (`web/build.sh`) or `-Pironsignal.legal=<folder>` (Android). That folder names a person, so it lies in no
-repository. Its `values.json` fills the places of the texts, for example `{"NAME": "…", "ANSCHRIFT": "…\n…", "EMAIL": "…", "DATUM": "…",
-"SOURCE": "https://…"}`; a missing one stops the build. The first page links to all of them and opens them in a sheet, in the app
+repository. Its `values.json` fills the places of the texts, for example `{"NAME": "…", "ANSCHRIFT": "…\n…", "EMAIL": "…", "DATUM": "…"}`;
+a missing one stops the build. `SOURCE` in it names another address of the source code than this repository. The licences also link to
+the commit that a version was built from, if no file differs from it: push it before you give the version to anybody. The first page links to all of them and opens them in a sheet, in the app
 without a connection too. `legal/privacy.html` and the others also work on their own, for example as the address that Google asks for.
 The age rating (`rating` in `js/i18n.js`) is our own and always stands on the first page. A new library needs an entry in `PARTS`
 of `legal.py` and in `credits.txt`.
