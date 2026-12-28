@@ -79,6 +79,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "function.h"
+#include "translate.h"
 
 /***********************************************************************************************
  * FootClass::FootClass -- Default constructor for foot class objects.                         *
@@ -1315,6 +1316,14 @@ void FootClass::Active_Click_With(ActionType action, ObjectClass* object)
 
     case ACTION_NO_DEPLOY:
         Speak(VOX_DEPLOY);
+        if (What_Am_I() == RTTI_UNIT && *(UnitClass*)this == UNIT_MCV) { // Many play without sound.
+            static long last = -TICKS_PER_MINUTE;
+            if (labs(TickCount - last) > TICKS_PER_SECOND * 5) { // Not a line for every tap.
+                last = TickCount;
+                Session.Messages.Add_Message(NULL, 0, Translated("No room: clear units away or drive on"),
+                                             PCOLOR_GREEN, TPF_6PT_GRAD | TPF_USE_GRAD_PAL | TPF_FULLSHADOW, TICKS_PER_SECOND * 8);
+            }
+        }
         break;
 
     default:
