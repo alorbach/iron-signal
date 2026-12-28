@@ -263,7 +263,12 @@ async function loadPacked() {
 async function renewPage() {
   await window.caches?.delete('iron-signal').catch(() => {}); // Nothing broken stays.
   const now = await fetch(location.pathname, { cache: 'reload' }).then(answer => (answer.ok ? answer.text() : ''), () => '');
-  if (now && !now.includes(program)) location.reload();
+  let again = false; // Only once: a server between here and there may go on answering with the old page.
+  try {
+    again = sessionStorage.getItem('renewed') !== program;
+    sessionStorage.setItem('renewed', program);
+  } catch { /* Without a store nobody could tell the second time. */ }
+  if (again && now && !now.includes(program)) location.reload();
   else engineFailed('dataFailed');
 }
 
