@@ -1,22 +1,23 @@
 # Iron Signal for Android
 
-Debug APK for `arm64-v8a`, application id `org.ironsignal.game` (provisional),
-minSdk 26, target/compile SDK 36, 16 KB page alignment.
+The game as an app for `arm64-v8a`, application id `org.ironsignal.game`, from Android 8 (minSdk 26), target and compile SDK 36, 16 KB
+page alignment. Players find the finished app under [Releases](https://github.com/alorbach/iron-signal/releases/latest); the
+[player's guide](../../docs/guide.md) explains the controls. This page is about building it.
 
 ## Build
 
 Needed: JDK 17 or newer, Gradle 8.14 (no wrapper is committed), CMake 3.25+,
 Ninja, Android NDK r28c (28.2.13676358), SDK packages `platforms;android-36` and
-`build-tools;36.0.0`, and for the game data a host build of `vanillamix`
-(`BUILD_TOOLS=ON`) plus Python 3 with NumPy and Pillow.
+`build-tools;36.0.0`, and the game data, which are not in this repository (see [docs/building.md](../../docs/building.md#game-data)).
+`setup.sh <folder for Gradle>` installs Gradle, the SDK packages and the libraries, as the CI does.
 
 ```sh
 export ANDROID_HOME=/path/to/sdk
 export ANDROID_NDK_HOME=/path/to/android-ndk-r28c
 sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-# from the repository root: game data (all file names lower case)
-python3 ironsignal/assetgen/build.py /path/to/vanillamix /path/to/gamedata
+# from the repository root: game data out of a package of ironsignal/data/build.sh
+python3 ironsignal/data/unpack.py data.zip /path/to/gamedata
 
 cd ironsignal/android
 ./fetch-deps.sh          # SDL2 2.32.10 and OpenAL Soft 1.24.3 into ./deps
@@ -61,11 +62,8 @@ llvm-readelf -lW lib/arm64-v8a/*.so
 
 ## Limits
 
-- Not yet run on a device or emulator.
-- Imported files are only stored; the engine does not load `files/original` yet.
+- The engine does not load files imported from the original game yet (`files/original`).
 - The import check reads the MIX header structure. Encrypted headers (as used by
   the original main archives) are not decrypted, so their contents are not
   verified. Size limits are generous estimates and untested with original files.
-- Touch input is SDL's plain mouse emulation: a tap is a left click, there is no
-  right click or two finger scrolling yet.
-- Background blocking also stalls a network game; peers will see a time-out.
+- Sending the app to the background stops the simulation, so a network game stalls as well and the other players will see a time-out.

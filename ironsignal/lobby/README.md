@@ -2,7 +2,7 @@
 
 Start page, sign-in and online lobby. The same page runs in the browser (`ironsignal/web/build.sh` copies it next to the
 engine) and in the Android app (`LobbyActivity`, a WebView). Plain HTML, CSS and JavaScript modules, no framework and no
-build step. The server is described in the online protocol of the server (`ironsignal/server`).
+build step. The server is a program of its own and not part of this repository.
 
 | File | Contents |
 | --- | --- |
@@ -13,10 +13,9 @@ build step. The server is described in the online protocol of the server (`irons
 | `js/search.js` | search for an opponent, table of the ranking |
 | `js/progress.js` | which missions are won, on the device and in the account |
 | `js/i18n.js` | all texts, German and English |
-| `maps/`, `backdrop.svg` | made by `mapimages.py` (pictures out of the 3D view of the game, small and large) and `backdrop.py`; run `mapimages.py --game ... --data ...` again when `assetgen/maps.py` or `assetgen/arenas.py` changes; `modes` says for which kinds of games a map is offered |
+| `maps/`, `art/`, `backdrop.svg` | part of the game data, not in this repository (`ironsignal/data/unpack.py` puts them here); in `maps/maps.json`, `modes` says for which kinds of games a map is offered, `maps/missions.json` has the names of the missions |
 | `js/update.js` | finds the Android app on the server |
 | `js/mapview.js` | a map from close up, with zoom |
-| `maps/missions.json` | made by `missions.py`; run it again when a mission or its name changes |
 | `fonts/` | Barlow Condensed, SIL Open Font License |
 
 ## Download of the Android app and updates

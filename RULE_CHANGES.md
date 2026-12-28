@@ -1,5 +1,8 @@
 # Rule changes
 
+This page is for people who want to know exactly what differs from the original game. How to play is explained in the
+[player's guide](docs/guide.md) ([deutsch](docs/anleitung.md)).
+
 Iron Signal keeps the rules of the original game. This list names every deliberate
 difference and how to switch it back. Both sides of a network game must use the same
 RULES.INI; the game refuses to start otherwise.
@@ -43,7 +46,8 @@ Matches that count (`-RANKED`) have fixed rules on top of these:
 - When the games of the players differ, nobody can play on. With three or more players the majority goes on without the
   one who differs.
 
-How the server judges a match is explained in `ironsignal/server/judge/README.md`.
+The online server judges a match that was broken off: whoever leaves on purpose has lost, a short loss of the connection does no harm, and
+whoever breaks off too often loses the match for it as well. Very short matches do not count.
 
 ## Same chances on touch and computer
 
