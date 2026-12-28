@@ -2,12 +2,12 @@
 // All texts of the lobby. German when the device speaks German, English otherwise.
 
 const de = {
-  single: 'Einzelspieler', online: 'Online spielen', loading: 'Spieldaten werden geladen', loaded: 'Spieldaten bereit',
+  single: 'Einzelspieler', online: 'Online spielen', loaded: 'Spieldaten bereit',
   back: 'Zurück', menu: 'Hauptmenü', menuShort: 'Menü', cancel: 'Abbrechen', close: 'Schließen', done: 'Fertig', save: 'Sichern', retry: 'Erneut versuchen',
   turn: 'Bitte das Gerät quer halten.', noWebgl: 'Dieser Browser unterstützt WebGL 2 nicht. Bitte aktualisiere ihn.',
   oldBrowser: 'Dieser Browser ist zu alt für das Spiel. Bitte aktualisiere ihn.',
   engineFailed: 'Das Spiel wurde wegen eines Fehlers beendet. Lade die Seite neu, um weiterzuspielen.',
-  dataFailed: 'Die Spieldaten konnten nicht geladen werden. Prüfe die Verbindung und lade die Seite neu.',
+  dataFailed: 'Die Spieldaten konnten nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.',
 
   getApp: size => `Android-App (${size} MB)`,
   newApp: 'Neue Version laden', newAppTitle: 'Neue Version verfügbar', newAppGo: 'Laden',
@@ -69,7 +69,7 @@ const de = {
 
   leave: 'Verlassen', ready: 'Bereit', notReady: 'Nicht mehr bereit', start: 'Spiel starten', isReady: 'Bereit', isWaiting: 'Wartet', isAway: 'Getrennt',
   waitPlayers: 'Warte auf Mitspieler', waitReady: 'Warte, bis alle bereit sind', waitHost: 'Warte auf den Start durch den Gastgeber', waitYou: 'Melde dich bereit, wenn es losgehen kann',
-  waitData: p => `Spieldaten werden geladen: ${p} %`, freeSlot: 'Freier Platz', computer: 'Computer', you: 'Du',
+  waitData: p => `Spieldaten werden geladen: ${p} %`, loadsButton: p => `Lädt ${p} %`, dataStalled: p => `Verbindung unterbrochen bei ${p} %, neuer Versuch …`, freeSlot: 'Freier Platz', computer: 'Computer', you: 'Du',
   side: 'Seite', sides: { nordwacht: 'Eisenwacht', monolith: 'Schwarzkern' }, color: 'Farbe', team: 'Team', noTeam: 'Ohne Team', teamN: n => `Team ${n}`,
   colors: ['Gold', 'Hellblau', 'Rot', 'Grün', 'Orange', 'Grau', 'Blau', 'Braun'],
   invite: 'Einladungscode', copy: 'Kopieren', copied: 'Code kopiert', share: 'Teilen', shareText: code => `Spiel mit mir Iron Signal. Einladungscode: ${code}`,
@@ -122,12 +122,12 @@ const de = {
 };
 
 const en = {
-  single: 'Single player', online: 'Play online', loading: 'Loading game data', loaded: 'Game data ready',
+  single: 'Single player', online: 'Play online', loaded: 'Game data ready',
   back: 'Back', menu: 'Main menu', menuShort: 'Menu', cancel: 'Cancel', close: 'Close', done: 'Done', save: 'Save', retry: 'Try again',
   turn: 'Please hold the device sideways.', noWebgl: 'This browser does not support WebGL 2. Please update it.',
   oldBrowser: 'This browser is too old for the game. Please update it.',
   engineFailed: 'The game stopped because of an error. Reload the page to go on playing.',
-  dataFailed: 'The game data could not be loaded. Check the connection and reload the page.',
+  dataFailed: 'The game data could not be loaded. Check the connection and try again.',
 
   getApp: size => `Android app (${size} MB)`,
   newApp: 'Get the new version', newAppTitle: 'New version available', newAppGo: 'Download',
@@ -189,7 +189,7 @@ const en = {
 
   leave: 'Leave', ready: 'Ready', notReady: 'Not ready', start: 'Start game', isReady: 'Ready', isWaiting: 'Waiting', isAway: 'Disconnected',
   waitPlayers: 'Waiting for players', waitReady: 'Waiting until everybody is ready', waitHost: 'Waiting for the host to start', waitYou: 'Tell the others when you are ready',
-  waitData: p => `Loading game data: ${p} %`, freeSlot: 'Free place', computer: 'Computer', you: 'You',
+  waitData: p => `Loading game data: ${p} %`, loadsButton: p => `Loading ${p} %`, dataStalled: p => `Connection lost at ${p} %, trying again …`, freeSlot: 'Free place', computer: 'Computer', you: 'You',
   side: 'Side', sides: { nordwacht: 'Eisenwacht', monolith: 'Schwarzkern' }, color: 'Colour', team: 'Team', noTeam: 'No team', teamN: n => `Team ${n}`,
   colors: ['Gold', 'Light blue', 'Red', 'Green', 'Orange', 'Grey', 'Blue', 'Brown'],
   invite: 'Invite code', copy: 'Copy', copied: 'Code copied', share: 'Share', shareText: code => `Play Iron Signal with me. Invite code: ${code}`,

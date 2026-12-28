@@ -18,7 +18,7 @@ test('both languages have the same texts', () => {
 });
 
 test('all texts the page uses exist', () => {
-  for (const file of ['main', 'ui', 'search', 'settings', 'progress']) {
+  for (const file of ['main', 'ui', 'search', 'settings', 'progress', 'waiting']) {
     for (const [, key] of read(`ironsignal/lobby/js/${file}.js`).matchAll(/\bt\.([a-zA-Z]+)/g)) assert.ok(key in t, key);
   }
 });
@@ -158,4 +158,70 @@ test('an installed app notices a newer one, and nothing else', async () => {
   for (const url of ['https://evil.example/x.apk', release + '?x', 'javascript:alert(1)', 'https://github.com/a/b/raw/main/x.apk', '', null, 1]) assert.equal(await find(1, { ...file, url }), null);
   assert.equal(await findApp(server, 1, async () => { throw new TypeError('offline'); }), null);
   assert.equal(await findApp('', 1, () => assert.fail('no server')), null);
+});
+
+/* js/download.js. A server that does what it is told: each entry of "plan" answers one request. */
+
+const FILE = Uint8Array.from({ length: 1000 }, (_, index) => index % 251);
+function downloading(plan, options = {}) {
+  const asked = [], states = [];
+  const page = {};
+  const answers = async (address, { headers, signal }) => {
+    asked.push(headers.Range || '');
+    const { upTo = 1000, ending = 'close', status, head = {}, ignoresRange } = plan.shift();
+    if (status) return new Response('', { status });
+    if (ending === 'offline') throw new TypeError('Load failed');
+    const from = ignoresRange ? 0 : Number(/\d+/.exec(headers.Range || '0')[0]);
+    let at = from;
+    return new Response(new ReadableStream({
+      pull(out) {
+        if (at < upTo) out.enqueue(FILE.slice(at, at = Math.min(at + 70, upTo)));
+        else if (ending === 'close') out.close();
+        else if (ending === 'break') out.error(new TypeError('connection lost'));
+        else return new Promise(done => signal.addEventListener('abort', done)); // Silence.
+      },
+    }), { status: from ? 206 : 200, headers: { ...head, ...(from && { 'Content-Range': `bytes ${from}-999/1000` }) } });
+  };
+  new Function('window', 'fetch', 'console', read('ironsignal/lobby/js/download.js'))(page, answers, { warn() {} });
+  const result = page.steadyDownload('file', 1000, { pause: async () => {}, changed: state => states.push(state), patience: 50, pauses: [1, 1], ...options });
+  return { asked, states, result, whole: async () => new Uint8Array(await new Response((await result).stream).arrayBuffer()) };
+}
+
+test('a download goes on where the connection broke or fell silent', async () => {
+  const { asked, states, whole } = downloading([{ upTo: 210, ending: 'break' }, { upTo: 420, ending: 'silence' }, { upTo: 700 }, { ending: 'offline' }, {}]);
+  assert.deepEqual(await whole(), FILE);
+  assert.deepEqual(asked, ['', 'bytes=210-', 'bytes=420-', 'bytes=700-', 'bytes=700-']);
+  assert.deepEqual([states[0], states.at(-1)], ['stalled', '']);
+});
+
+test('a server that knows no parts, or sends the file unpacked, starts again without harm', async () => {
+  assert.deepEqual(await downloading([{ upTo: 333, ending: 'break' }, { ignoresRange: true }]).whole(), FILE);
+  const head = { 'Content-Encoding': 'gzip' };
+  const { asked, result, whole } = downloading([{ upTo: 333, ending: 'break', head }, { head }]);
+  assert.deepEqual(await whole(), FILE);
+  assert.deepEqual(asked, ['', '']);
+  assert.equal((await result).isUnpacked, true);
+});
+
+test('after some tries a download waits for the player and then goes on', async () => {
+  const waits = [];
+  const { states, whole } = downloading([{ upTo: 70, ending: 'break' }, { ending: 'offline' }, { status: 503 }, {}], { pause: async ms => { waits.push(ms); } });
+  assert.deepEqual(await whole(), FILE);
+  assert.deepEqual(waits, [1, 1, undefined]);
+  assert.deepEqual(states, ['stalled', 'failed', 'stalled', '']);
+});
+
+test('a missing file ends the download at once', async () => {
+  const { asked, result } = downloading([{ status: 404 }]);
+  await assert.rejects(result, /404/);
+  assert.equal(asked.length, 1);
+});
+
+test('a broken copy in the store of the browser is replaced', async () => {
+  let isBroken = false;
+  const { asked, states, whole } = downloading([{}], { kept: new Response(FILE.slice(0, 400)), keptIsBroken: () => { isBroken = true; } });
+  assert.deepEqual(await whole(), FILE);
+  assert.ok(isBroken);
+  assert.deepEqual(asked, ['bytes=400-']);
+  assert.deepEqual(states, []);
 });

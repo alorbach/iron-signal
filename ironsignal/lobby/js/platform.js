@@ -51,6 +51,9 @@ const browser = {
   takeWon: () => '', // Comes as an event.
   progress: () => window.IronSignalEngine.progress,
   isReady: () => window.IronSignalEngine.ready,
+  isStalled: () => window.IronSignalEngine.stalled,
+  failure: () => window.IronSignalEngine.failure, // The key of its text, or null.
+  retry() { window.IronSignalEngine.retry(); },
   play(list) { window.IronSignalEngine.start(list); },
   started() {},
   readSettings: () => window.IronSignalEngine.readSettings(),
@@ -75,6 +78,9 @@ const android = {
   takeWon: () => app.takeWon(), // The engine is a program of its own there and leaves a file.
   progress: () => 1,
   isReady: () => true,
+  isStalled: () => false,
+  failure: () => null,
+  retry() {},
   play(list) { app.play(JSON.stringify(list)); },
   started() { app.ready(); }, // From now on events may come.
   afterMatch() {},

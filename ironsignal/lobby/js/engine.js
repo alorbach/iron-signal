@@ -32,9 +32,16 @@ window.IronSignalEngine = {
   progress: 0,
   ready: false,
   running: false,
+  stalled: false, // The connection broke, it is tried again.
+  failure: null, // The key of its text in i18n.js.
   get forFingers() { return lastPointer === 'touch' || (lastPointer !== 'mouse' && coarse); },
   // Browsers follow a touch with mouse events of their own; those are not meant.
   get mouseIsReal() { return lastPointer === 'mouse' || (lastPointer !== 'touch' && !coarse); },
+  // After a failure. What is here already stays, unless only a new page helps.
+  retry() {
+    if (waiting.size && !isBroken) goOn();
+    else location.reload();
+  },
   readSettings,
   writeSettings,
   get canFillScreen() { return Boolean(document.fullscreenEnabled); },
@@ -184,7 +191,9 @@ function report(name, value) {
   if (window.ironSignalEvent) window.ironSignalEvent(name, value);
 }
 
+let isBroken = false; // Only a new page helps.
 function engineFailed(kind) {
+  isBroken = true;
   window.IronSignalEngine.failure = kind;
   window.IronSignalEngine.ready = false;
   document.body.classList.remove('playing');
@@ -198,7 +207,7 @@ var Module = {
   fetchLater,
   setStatus(text) {
     const m = /\((\d+(?:\.\d+)?)\/(\d+)\)/.exec(text);
-    if (m) report('progress', window.IronSignalEngine.progress = m[1] / m[2]);
+    if (m) progressed(m[1] / m[2]);
   },
   onRuntimeInitialized() {
     window.IronSignalEngine.progress = 1;
@@ -218,33 +227,69 @@ var Module = {
 const program = document.currentScript.dataset.program;
 const packed = program && JSON.parse(program);
 
+// Downloads that wait, for some time or until somebody wants another try, see download.js.
+const waiting = new Set();
+function pause(ms) {
+  return new Promise(done => {
+    const go = () => { clearTimeout(timer); waiting.delete(go); done(); };
+    const timer = ms === undefined ? 0 : setTimeout(go, ms);
+    waiting.add(go);
+  });
+}
+const goOn = () => { for (const go of [...waiting]) go(); };
+addEventListener('online', goOn);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) goOn(); });
+
+const downloads = new Map(); // The state of each, see download.js.
+function downloadChanged(name, state) {
+  const engine = window.IronSignalEngine;
+  if (isBroken) return;
+  downloads.set(name, state);
+  const states = [...downloads.values()];
+  engine.stalled = states.some(Boolean);
+  engine.failure = states.includes('failed') ? 'dataFailed' : null;
+  report(engine.failure ? 'failed' : 'progress', engine.failure || engine.progress);
+}
+
+// Nobody sees less than a hundredth, and every report draws the page anew.
+function progressed(part) {
+  const before = window.IronSignalEngine.progress;
+  window.IronSignalEngine.progress = part;
+  if (Math.floor(part * 100) !== Math.floor(before * 100)) report('progress', part);
+}
+
+// So that a store that does not answer holds nobody up.
+const soon = work => Promise.race([work, new Promise(done => setTimeout(done, 5000))]).catch(() => null);
+
 // The browser keeps them in a store of its own, because web space like GitHub Pages has everything looked up again after minutes.
 async function loadPacked() {
-  const store = await window.caches?.open('iron-signal').catch(() => null);
+  const store = window.caches && await soon(caches.open('iron-signal'));
   const files = [packed.data, packed.wasm];
   const total = files.reduce((sum, [, size]) => sum + size, 0);
   let loaded = 0;
   const open = async ([name, size]) => {
-    let answer = await store?.match(name).catch(() => null);
-    if (!answer) {
-      answer = await fetch(name);
-      if (!answer.ok) throw new Error(`${answer.status} ${name}`);
+    const kept = store && await soon(store.match(name));
+    const { stream, isUnpacked } = await window.steadyDownload(name, size, {
+      kept,
+      keptIsBroken: () => store.delete(name).catch(() => {}),
+      pause,
+      changed: state => downloadChanged(name, state),
+    });
+    let source = stream;
+    if (store && !kept) {
+      const [here, copy] = stream.tee();
+      source = here;
       // Without room for it the game is loaded anew the next time.
-      store?.put(name, answer.clone()).catch(error => console.log('Not kept: ' + error));
+      store.put(name, new Response(copy, { headers: isUnpacked ? { 'Content-Encoding': 'gzip' } : {} })).catch(error => console.log('Not kept: ' + error));
     }
-    let known = 0;
-    const count = new TransformStream({
+    const counted = source.pipeThrough(new TransformStream({
       transform(part, out) {
-        known += part.length;
         loaded += part.length;
-        report('progress', window.IronSignalEngine.progress = Math.min(loaded / total, 1));
+        progressed(Math.min(loaded / total, 1));
         out.enqueue(part);
       },
-      flush() { if (known < size) throw new Error(`${name} is not complete`); },
-    });
-    // A server may have announced the packing, then the browser has unpacked it already.
-    const stream = answer.body.pipeThrough(count);
-    return answer.headers.get('Content-Encoding') ? stream : stream.pipeThrough(new DecompressionStream('gzip'));
+    }));
+    return isUnpacked ? counted : counted.pipeThrough(new DecompressionStream('gzip'));
   };
   const [data, module] = await Promise.all([
     open(packed.data).then(stream => new Response(stream).arrayBuffer()),
@@ -262,7 +307,7 @@ async function loadPacked() {
 // A page out of the cache of the browser may ask for files that a newer version has replaced. One look at the current page helps.
 async function renewPage() {
   await window.caches?.delete('iron-signal').catch(() => {}); // Nothing broken stays.
-  const now = await fetch(location.pathname, { cache: 'reload' }).then(answer => (answer.ok ? answer.text() : ''), () => '');
+  const now = await fetch(location.pathname, { cache: 'reload', signal: AbortSignal.timeout?.(20000) }).then(answer => (answer.ok ? answer.text() : ''), () => '');
   let again = false; // Only once: a server between here and there may go on answering with the old page.
   try {
     again = sessionStorage.getItem('renewed') !== program;

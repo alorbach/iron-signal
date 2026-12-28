@@ -9,6 +9,8 @@ build step. The server is a program of its own and not part of this repository.
 | `js/protocol.js` | accounts, lobby connection, command line for the engine; no user interface |
 | `js/platform.js` | differences between browser and app |
 | `js/engine.js` | loads and starts the engine in the browser |
+| `js/download.js` | goes on with a download after the connection broke or fell silent; `js/engine.js` uses it |
+| `js/waiting.js` | what buttons and texts say until the game is loaded, and the new try after a failure |
 | `js/main.js`, `js/ui.js`, `lobby.css` | pages and controls |
 | `js/search.js` | search for an opponent, table of the ranking |
 | `js/progress.js` | which missions are won, on the device and in the account |

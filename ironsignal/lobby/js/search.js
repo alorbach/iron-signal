@@ -2,6 +2,7 @@
 // The search for an opponent: the plate on the page of the games and the sheet when somebody has been found.
 import { t, locale } from './i18n.js';
 import { h, button, segments, say } from './ui.js';
+import { startButton } from './waiting.js';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
@@ -40,13 +41,13 @@ export function createSearch({ request, canSearch, hint, store, changed }) {
     store('queueSide', value);
     sides.select(value);
   });
-  const go = button(t.search, async () => {
+  const go = startButton(t.search, async () => {
     go.disabled = true;
     prepareTones();
     const answer = await request('queue', { side });
     if (answer) set(answer.queue);
     update();
-  }, 'main');
+  });
   const stop = button(t.cancel, async () => {
     stop.disabled = true;
     if (await request('unqueue')) set(null);
@@ -58,7 +59,8 @@ export function createSearch({ request, canSearch, hint, store, changed }) {
     element.classList.toggle('active', Boolean(queue));
     sides.hidden = go.hidden = Boolean(queue);
     stop.hidden = !queue;
-    stop.disabled = go.disabled = !canSearch();
+    stop.disabled = !canSearch();
+    go.paint(t.search, !canSearch());
     if (!queue) {
       title.textContent = t.searchTitle;
       text.textContent = hint() || t.searchText;

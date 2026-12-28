@@ -10,6 +10,7 @@ import { showSettings, settingsTab } from './settings.js';
 import { LAST, createProgress } from './progress.js';
 import { createSearch, chartTable, change } from './search.js';
 import { findApp } from './update.js';
+import { canRetry, dataText, startButton } from './waiting.js';
 import { readLegal, legalLink, legalLinks } from './legal.js';
 
 const app = document.getElementById('app');
@@ -93,7 +94,7 @@ const request = async (type, fields) => {
 const search = createSearch({
   request, store,
   canSearch: () => state.lobby?.state === 'online' && platform.isReady() && (state.me?.locked_until || 0) * 1000 <= Date.now(),
-  hint: () => (platform.isReady() ? '' : t.waitData(Math.floor(platform.progress() * 100))),
+  hint: dataText,
   changed: () => { if (page?.name === 'main') page.update(); },
 });
 
@@ -142,7 +143,8 @@ function showHome() {
   const text = h('span');
   const single = button(t.single, () => listsRead.then(showSingle));
   const options = button([icon('options'), t.options], showSettings);
-  const load = h('div.load', { role: 'status' }, text, bar);
+  const again = button(t.retry, () => platform.retry());
+  const load = h('div.load', { role: 'status' }, text, bar, again);
   const appText = h('span');
   const legal = h('div');
   legalRead.then(() => legal.replaceWith(legalLinks()));
@@ -154,13 +156,11 @@ function showHome() {
       link.classList.toggle('newer', platform.isApp);
       appText.textContent = platform.isApp ? t.newApp : t.getApp(offer.megabytes);
     }
-    const engine = window.IronSignalEngine;
-    const failure = !platform.isApp && engine.failure;
-    const part = platform.progress();
-    bar.style.setProperty('--part', part);
-    bar.hidden = Boolean(failure) || platform.isReady();
+    bar.style.setProperty('--part', platform.progress());
+    bar.hidden = Boolean(platform.failure()) || platform.isReady();
+    again.hidden = !canRetry();
     options.disabled = !platform.isReady(); // The engine keeps them.
-    text.textContent = failure ? t[failure] : platform.isReady() ? '' : `${t.loading} … ${Math.floor(part * 100)} %`;
+    text.textContent = dataText();
   };
   update();
   show('home', h('main.screen.home', {}, titlePicture(), h('h1', {}, 'IRON SIGNAL'),
@@ -179,7 +179,7 @@ function showSingle() {
   if (!maps.some(map => map.id === wish.map)) wish.map = maps[0]?.id;
   const starts = [];
   const start = (text, run, look = 'main') => {
-    const element = button(text, () => { store('wish', wish); run(); }, look);
+    const element = startButton(text, () => { store('wish', wish); run(); }, look);
     starts.push(element);
     return element;
   };
@@ -248,20 +248,19 @@ function showSingle() {
       h('div.scroll', {}, grid, h('div.duo', {}, h('div.field', {}, h('span', {}, t.side), side), levelField(), rivals, field(t.credits, choice([2500, 5000, 7500, 10000].map(value => [value, value.toLocaleString(locale)]), wish.credits, value => { wish.credits = Number(value); }))), touchHint())];
   };
   const load = () => [h('div.head', {}, h('div', {}, h('h2', {}, t.loadGame)), start(t.open, () => playSingle('-SINGLE:load'))),
-    h('div.scroll', {}, h('p.soft', {}, t.loadHint), h('div.starts', {}, button(t.classic, () => playSingle())), h('p.small.soft', {}, t.classicHint))];
+    h('div.scroll', {}, h('p.soft', {}, t.loadHint), h('div.starts', {}, start(t.classic, () => playSingle(), '')), h('p.small.soft', {}, t.classicHint))];
 
   const pages = [['games', 'campaign', t.campaign, campaign], ['stats', 'skirmish', t.skirmish, skirmish], ['load', 'load', t.loadGame, load]];
   const body = h('div.page');
   const bar = h('nav.tabs', { role: 'tablist' }, pages.map(([picture, name, text]) =>
     h('button', { type: 'button', role: 'tab', 'data-tab': name, onclick: () => pick(name) }, icon(picture), text)),
   settingsTab(), h('button.home-tab', { type: 'button', 'aria-label': t.menu, onclick: showHome }, icon('home'), t.menuShort));
-  const status = h('p.small.soft', { role: 'status' });
+  const status = h('p.small.soft.data-state', { role: 'status' });
   const update = () => {
-    const failure = !platform.isApp && window.IronSignalEngine.failure;
-    const isReady = platform.isReady();
-    status.hidden = isReady;
-    status.textContent = failure ? t[failure] : t.waitData(Math.floor(platform.progress() * 100));
-    for (const element of starts) element.disabled = !isReady;
+    status.textContent = dataText();
+    status.hidden = !status.textContent;
+    status.classList.toggle('error', Boolean(platform.failure()));
+    for (const element of starts) element.paint();
     refresh();
   };
   const pick = name => {
@@ -720,12 +719,12 @@ function showRoom() {
   panes.lastChild.append(unread);
 
   const hint = h('p.small.soft', { role: 'status' });
-  const go = h('button.btn.main', { type: 'button', onclick: async () => {
+  const go = startButton('', async () => {
     go.disabled = true;
     if (isHost()) await request('start');
     else await set({ ready: !me().ready });
     update();
-  } });
+  });
   const leave = button(t.leave, async () => {
     await request('leave');
     state.match = null;
@@ -782,13 +781,9 @@ function showRoom() {
 
     const others = members.filter(member => member !== self);
     const allReady = others.length > 0 && others.every(member => member.ready && member.here);
-    const loaded = platform.isReady();
-    go.textContent = isHost() ? t.start : self.ready ? t.notReady : t.ready;
+    go.paint(isHost() ? t.start : self.ready ? t.notReady : t.ready, !isOnline || (isHost() && !allReady));
     go.classList.toggle('main', isHost() || !self.ready);
-    go.disabled = !isOnline || !loaded || (isHost() && !allReady);
-    const failure = !platform.isApp && window.IronSignalEngine.failure;
-    hint.textContent = failure ? t[failure] : !loaded ? t.waitData(Math.floor(platform.progress() * 100))
-      : isHost() ? (!others.length ? t.waitPlayers : allReady ? '' : t.waitReady) : self.ready ? t.waitHost : t.waitYou;
+    hint.textContent = dataText() || (isHost() ? (!others.length ? t.waitPlayers : allReady ? '' : t.waitReady) : self.ready ? t.waitHost : t.waitYou);
     leave.disabled = !isOnline;
   }
 
@@ -818,7 +813,11 @@ function begin(go) {
   search.set(null);
   if (state.launched?.match === go.match) return showRunning();
   document.querySelectorAll('dialog').forEach(dialog => dialog.close());
-  show('launch', plate(h('h2', {}, t.launching), h('p.soft', { role: 'status' }, t.launchingHint)));
+  const hint = h('p.soft', { role: 'status' });
+  const again = button(t.retry, () => platform.retry());
+  const update = () => { hint.textContent = dataText() || t.launchingHint; again.hidden = !canRetry(); };
+  show('launch', plate(h('h2', {}, t.launching), hint, again), update);
+  update();
   const start = () => {
     if (page.name !== 'launch') return;
     page.name = 'playing';
