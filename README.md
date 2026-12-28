@@ -21,7 +21,8 @@ Linux, for a first look:
 
     cmake -G Ninja -S . -B build -DBUILD_VANILLATD=OFF && ninja -C build vanillara
 
-Browser: `ironsignal/web/build.sh <data folder> <output folder>` with Emscripten. Android: [ironsignal/android/README.md](ironsignal/android/README.md).
+Browser: `ironsignal/web/build.sh <data folder> <output folder>` with Emscripten. For web space that does not pack files, such as
+GitHub Pages, `ironsignal/web/pages.py <output folder>/site` packs the large ones. Android: [ironsignal/android/README.md](ironsignal/android/README.md).
 Address of the online server: `IRONSIGNAL_SERVER` for the browser, `-Pironsignal.server` for Android.
 
 `ironsignal/data/build.sh` packs the game data from its own repository, `ironsignal/data/unpack.py` unpacks a package for these builds. Without

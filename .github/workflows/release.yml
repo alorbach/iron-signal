@@ -67,6 +67,7 @@ jobs:
       - env:
           IRONSIGNAL_SERVER: ${{ vars.SERVER }}
         run: . "$RUNNER_TEMP/emsdk/emsdk_env.sh" && IRONSIGNAL_LEGAL="$RUNNER_TEMP/legal" sh ironsignal/web/build.sh "$RUNNER_TEMP/data" "$RUNNER_TEMP/web"
+      - run: python3 ironsignal/web/pages.py "$RUNNER_TEMP/web/site"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: site, path: '${{ runner.temp }}/web/site', retention-days: 1 }
 

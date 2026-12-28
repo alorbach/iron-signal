@@ -214,14 +214,73 @@ var Module = {
   onMatchEnd(reason) { FS.syncfs(false, () => report('ended', reason)); },
 };
 
+// web/pages.py packs program and data for web space that does not do it, and names them after their content: { js: [name, size], ... }
+const program = document.currentScript.dataset.program;
+const packed = program && JSON.parse(program);
+
+// The browser keeps them in a store of its own, because web space like GitHub Pages has everything looked up again after minutes.
+async function loadPacked() {
+  const store = await window.caches?.open('iron-signal').catch(() => null);
+  const files = [packed.data, packed.wasm];
+  const total = files.reduce((sum, [, size]) => sum + size, 0);
+  let loaded = 0;
+  const open = async ([name, size]) => {
+    let answer = await store?.match(name).catch(() => null);
+    if (!answer) {
+      answer = await fetch(name);
+      if (!answer.ok) throw new Error(`${answer.status} ${name}`);
+      // Without room for it the game is loaded anew the next time.
+      store?.put(name, answer.clone()).catch(error => console.log('Not kept: ' + error));
+    }
+    let known = 0;
+    const count = new TransformStream({
+      transform(part, out) {
+        known += part.length;
+        loaded += part.length;
+        report('progress', window.IronSignalEngine.progress = Math.min(loaded / total, 1));
+        out.enqueue(part);
+      },
+      flush() { if (known < size) throw new Error(`${name} is not complete`); },
+    });
+    // A server may have announced the packing, then the browser has unpacked it already.
+    const stream = answer.body.pipeThrough(count);
+    return answer.headers.get('Content-Encoding') ? stream : stream.pipeThrough(new DecompressionStream('gzip'));
+  };
+  const [data, module] = await Promise.all([
+    open(packed.data).then(stream => new Response(stream).arrayBuffer()),
+    open(packed.wasm).then(stream => WebAssembly.compileStreaming(new Response(stream, { headers: { 'Content-Type': 'application/wasm' } }))),
+  ]);
+  Module.getPreloadedPackage = () => data;
+  Module.instantiateWasm = (imports, done) => {
+    WebAssembly.instantiate(module, imports).then(instance => done(instance, module), () => engineFailed('engineFailed'));
+    return {};
+  };
+  const names = files.map(([name]) => new URL(name, location.href).href);
+  store?.keys().then(kept => { for (const old of kept) if (!names.includes(old.url)) store.delete(old); }).catch(() => {});
+}
+
+// A page out of the cache of the browser may ask for files that a newer version has replaced. One look at the current page helps.
+async function renewPage() {
+  await window.caches?.delete('iron-signal').catch(() => {}); // Nothing broken stays.
+  const now = await fetch(location.pathname, { cache: 'reload' }).then(answer => (answer.ok ? answer.text() : ''), () => '');
+  if (now && !now.includes(program)) location.reload();
+  else engineFailed('dataFailed');
+}
+
 if (!window.IronSignalApp) {
   if (!document.createElement('canvas').getContext('webgl2')) {
     engineFailed('noWebgl');
+  } else if (packed && !window.DecompressionStream) { // Safari before 16.4
+    engineFailed('oldBrowser');
   } else {
-    const script = document.createElement('script');
-    script.src = 'vanillara.js';
-    script.onerror = () => engineFailed('dataFailed');
-    document.body.append(script);
+    const run = name => {
+      const script = document.createElement('script');
+      script.src = name;
+      script.onerror = () => engineFailed('dataFailed');
+      document.body.append(script);
+    };
+    if (packed) loadPacked().then(() => run(packed.js[0]), error => { console.warn('Program:', error); renewPage(); });
+    else run('vanillara.js');
   }
   document.addEventListener('gesturestart', event => event.preventDefault());
   document.addEventListener('contextmenu', event => { if (event.target === Module.canvas) event.preventDefault(); });

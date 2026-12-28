@@ -5,6 +5,7 @@ const de = {
   single: 'Einzelspieler', online: 'Online spielen', loading: 'Spieldaten werden geladen', loaded: 'Spieldaten bereit',
   back: 'Zurück', menu: 'Hauptmenü', menuShort: 'Menü', cancel: 'Abbrechen', close: 'Schließen', done: 'Fertig', save: 'Sichern', retry: 'Erneut versuchen',
   turn: 'Bitte das Gerät quer halten.', noWebgl: 'Dieser Browser unterstützt WebGL 2 nicht. Bitte aktualisiere ihn.',
+  oldBrowser: 'Dieser Browser ist zu alt für das Spiel. Bitte aktualisiere ihn.',
   engineFailed: 'Das Spiel wurde wegen eines Fehlers beendet. Lade die Seite neu, um weiterzuspielen.',
   dataFailed: 'Die Spieldaten konnten nicht geladen werden. Prüfe die Verbindung und lade die Seite neu.',
 
@@ -124,6 +125,7 @@ const en = {
   single: 'Single player', online: 'Play online', loading: 'Loading game data', loaded: 'Game data ready',
   back: 'Back', menu: 'Main menu', menuShort: 'Menu', cancel: 'Cancel', close: 'Close', done: 'Done', save: 'Save', retry: 'Try again',
   turn: 'Please hold the device sideways.', noWebgl: 'This browser does not support WebGL 2. Please update it.',
+  oldBrowser: 'This browser is too old for the game. Please update it.',
   engineFailed: 'The game stopped because of an error. Reload the page to go on playing.',
   dataFailed: 'The game data could not be loaded. Check the connection and reload the page.',
 
