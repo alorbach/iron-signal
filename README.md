@@ -17,7 +17,7 @@
 
 ![A tank attack on a Schwarzkern base, with the building list at the right](docs/images/battle-pc.webp)
 
-Iron Signal is a free real-time strategy game in the style of the base builders of the late 90s and early 2000s. It is free of charge, without
+Iron Signal is a real-time strategy game in the style of the base builders of the late 90s and early 2000s. It is free of charge, without
 advertising and without purchases. It speaks English and German.
 
 ## Why this exists

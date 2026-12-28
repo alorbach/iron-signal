@@ -57,7 +57,7 @@ kurze Einführung. Sie zeigt jeden Schritt mit einem Pfeil, auf dem Handy für F
 | **2** | Zurück zur Basis; alle im Bild auswählen |
 | **3** | Befehle für die Auswahl: anhalten, Umgebung bewachen, ausschwärmen, Angriff erzwingen, Bewegung erzwingen |
 | **4** | Auswahl aufheben |
-| **5** | Bauleiste einklappen und wiederholen. Ein grüner Punkt sagt, dass etwas fertig ist. |
+| **5** | Bauleiste einklappen und zurückholen. Ein grüner Punkt sagt, dass etwas fertig ist. |
 | **6** | Rahmen: antippen, dann einen Rahmen um mehrere Einheiten ziehen |
 | **7** | Übersichtskarte. Antippen schaut dorthin. |
 | **8** | Geld und Strom |
