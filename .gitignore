@@ -1,0 +1,12 @@
+/build*
+/CMakeUserPresets.json
+/.cache
+/.vscode
+__pycache__/
+/ironsignal/lobby/art
+/ironsignal/lobby/maps
+/ironsignal/lobby/mapimages.py
+/ironsignal/lobby/missions.py
+/ironsignal/lobby/backdrop.py
+/ironsignal/lobby/backdrop.svg
+/ironsignal/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_art.webp

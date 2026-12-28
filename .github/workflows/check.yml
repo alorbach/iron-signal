@@ -1,0 +1,43 @@
+# Every change: the engine, the lobby, the browser version and the app, all without game data and without secrets.
+name: check
+on:
+  push:
+    branches: ['**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build libsdl2-dev libopenal-dev
+      - run: cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_VANILLATD=OFF -DBUILD_TOOLS=OFF -DBUILD_TESTS=ON
+      - run: ninja -C build
+      - run: ctest --test-dir build --output-on-failure
+      - run: node --test ironsignal/tests/lobby_test.mjs
+      - run: python3 ironsignal/tests/unpack_test.py
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: sh ironsignal/web/emsdk.sh "$RUNNER_TEMP/emsdk"
+      - run: . "$RUNNER_TEMP/emsdk/emsdk_env.sh" && sh ironsignal/web/build.sh - "$RUNNER_TEMP/web"
+
+  app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: bash ironsignal/android/setup.sh "$RUNNER_TEMP/gradle"
+      - working-directory: ironsignal/android
+        run: $RUNNER_TEMP/gradle/bin/gradle --no-daemon externalNativeBuildDebug processDebugResources testDebugUnitTest

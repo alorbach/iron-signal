@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https: wss: http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:* http://10.0.2.2:* ws://10.0.2.2:*; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#121a2a">
+<title>Iron Signal</title>
+<link rel="icon" type="image/png" sizes="32x32" href="art/icon-32.png">
+<link rel="apple-touch-icon" href="art/icon-180.png">
+<link rel="preload" as="image" href="art/title.jpg" media="(orientation: landscape)">
+<link rel="preload" as="image" href="art/title-tall.jpg" media="(orientation: portrait)">
+<link rel="stylesheet" href="lobby.css">
+</head>
+<body>
+<div id="stage"><canvas id="canvas" tabindex="0"></canvas></div>
+<div id="app"></div>
+<div id="turn" role="status"></div>
+<div id="live" role="status" aria-live="polite"></div>
+<script src="js/engine.js"></script>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/music.js"></script>
+</body>
+</html>

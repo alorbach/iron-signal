@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preparing">Spieldaten werden vorbereitet\u2026</string>
+    <string name="prepare_failed">Die Spieldaten konnten nicht vorbereitet werden. Bitte freien Speicherplatz prüfen und neu starten.\n\n%1$s</string>
+    <string name="no_browser">Kein Browser gefunden.</string>
+    <string name="shortcut_import">Daten importieren</string>
+    <string name="import_title">Spieldaten importieren</string>
+    <string name="import_intro">Du kannst die Datendateien deiner eigenen Red-Alert-Installation in die App kopieren (REDALERT.MIX, MAIN.MIX; optional EXPAND.MIX, EXPAND2.MIX, HIRES1.MIX, LORES1.MIX). Die Dateien werden geprüft und kopiert; deine Originale bleiben unverändert. Iron Signal selbst läuft auch ohne sie.</string>
+    <string name="pick_folder">Ordner wählen</string>
+    <string name="pick_files">Dateien wählen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="copying">%1$s wird kopiert\u2026</string>
+    <string name="cancelled">Abgebrochen. Es wurde keine unvollständige Datei behalten.</string>
+    <string name="nothing_found">In diesem Ordner wurden keine Red-Alert-Datendateien gefunden.</string>
+    <string name="read_failed">Die Auswahl konnte nicht gelesen werden.</string>
+    <string name="status_valid">%1$s: gültig, importiert</string>
+    <string name="status_valid_encrypted">%1$s: importiert (Verzeichnis ist verschlüsselt, Inhalt nicht prüfbar)</string>
+    <string name="status_damaged">%1$s: beschädigt oder unvollständig, nicht importiert</string>
+    <string name="status_incompatible">%1$s: keine passende Red-Alert-Datei, nicht importiert</string>
+    <string name="status_no_space">%1$s: nicht genug freier Speicherplatz</string>
+    <string name="status_failed">%1$s: Kopieren fehlgeschlagen</string>
+    <string name="status_missing">%1$s: fehlt</string>
+    <string name="all_present">Alle benötigten Dateien sind vorhanden.</string>
+</resources>

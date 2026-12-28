@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Iron Signal</string>
+    <string name="preparing">Preparing game data\u2026</string>
+    <string name="prepare_failed">The game data could not be prepared. Check the free storage space and start again.\n\n%1$s</string>
+    <string name="no_browser">No browser found.</string>
+    <string name="shortcut_import">Import data</string>
+    <string name="import_title">Import game data</string>
+    <string name="import_intro">You can copy the data files of your own Red Alert installation into the app (REDALERT.MIX, MAIN.MIX; optional EXPAND.MIX, EXPAND2.MIX, HIRES1.MIX, LORES1.MIX). The files are checked and copied; your originals are not changed. Iron Signal itself runs without them.</string>
+    <string name="pick_folder">Choose folder</string>
+    <string name="pick_files">Choose files</string>
+    <string name="cancel">Cancel</string>
+    <string name="copying">Copying %1$s\u2026</string>
+    <string name="cancelled">Cancelled. No incomplete file was kept.</string>
+    <string name="nothing_found">No Red Alert data files were found in this folder.</string>
+    <string name="read_failed">The selection could not be read.</string>
+    <string name="status_valid">%1$s: valid, imported</string>
+    <string name="status_valid_encrypted">%1$s: imported (header is encrypted, contents could not be checked)</string>
+    <string name="status_damaged">%1$s: damaged or incomplete, not imported</string>
+    <string name="status_incompatible">%1$s: not a compatible Red Alert file, not imported</string>
+    <string name="status_no_space">%1$s: not enough free storage space</string>
+    <string name="status_failed">%1$s: copy failed</string>
+    <string name="status_missing">%1$s: missing</string>
+    <string name="all_present">All required files are present.</string>
+</resources>

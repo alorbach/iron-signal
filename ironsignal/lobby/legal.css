@@ -1,0 +1,9 @@
+/* The pages of legal.py when they are opened on their own. Inside of the game they take the look of the lobby. */
+:root { color-scheme: dark; }
+body { max-width: 46rem; margin: 0 auto; padding: 24px 20px 48px; background: #14171c; color: #f2ecdd; font: 100%/1.55 system-ui, -apple-system, Roboto, sans-serif; overflow-wrap: anywhere; }
+h1 { font-size: 1.75rem; line-height: 1.2; }
+h2 { margin-top: 2rem; font-size: 1.25rem; }
+a { color: #f2a64a; }
+summary { min-height: 44px; display: list-item; padding: 10px 0; cursor: pointer; }
+summary span { color: #bcb8ac; }
+pre { white-space: pre-wrap; font-size: .8125rem; }

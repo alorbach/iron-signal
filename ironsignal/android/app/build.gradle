@@ -1,0 +1,242 @@
+import javax.inject.Inject
+
+plugins {
+    id 'com.android.application'
+}
+
+def repoRoot = rootProject.projectDir.parentFile.parentFile
+def deps = rootProject.file('deps')
+def prefix = new File(deps, 'prefix')
+def sdlJava = new File(deps, 'src/SDL2-2.32.10/android-project/app/src/main/java')
+
+// Folder with the generated *.mix files and models.bin (see ironsignal/assetgen/build.py). ironsignal/assetgen/light.py makes a
+// smaller one without most of the music: the app fetches that from the online server when it is needed.
+def gameData = providers.gradleProperty('ironsignal.gameData').orNull
+
+// Address of the online server that the lobby offers, for example https://game.example.org. Players can change it.
+def onlineServer = providers.gradleProperty('ironsignal.server').getOrElse('')
+
+// Address of the folder with music/, story/ and app/version.json, when it is not the online server itself.
+def gameFiles = providers.gradleProperty('ironsignal.files').getOrElse(onlineServer)
+
+// Folder with legal notice and privacy policy, see ironsignal/lobby/legal.py. It names a person and belongs into no repository.
+def legalTexts = providers.gradleProperty('ironsignal.legal').orNull
+
+android {
+    namespace 'org.ironsignal.game'
+    compileSdk 36
+    ndkVersion '28.2.13676358'
+    if (System.getenv('ANDROID_NDK_HOME')) {
+        ndkPath System.getenv('ANDROID_NDK_HOME')
+    }
+
+    defaultConfig {
+        applicationId 'org.ironsignal.game'
+        minSdk 26
+        targetSdk 36
+        versionCode 44
+        versionName '0.1'
+        resValue 'string', 'default_server', onlineServer
+        resValue 'string', 'game_files', gameFiles
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared',
+                        '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON',
+                        "-DCMAKE_FIND_ROOT_PATH=${prefix}",
+                        "-DSDL2_INCLUDE_DIR=${prefix}/include/SDL2",
+                        "-DSDL2_LIBRARY=${prefix}/lib/libSDL2.so",
+                        "-DSDL2_SDLMAIN_LIBRARY=${prefix}/lib/libSDL2main.a",
+                        "-DOPENAL_INCLUDE_DIR=${prefix}/include/AL",
+                        "-DOPENAL_LIBRARY=${prefix}/lib/libopenal.so",
+                        '-DBUILD_VANILLARA=ON', '-DBUILD_VANILLATD=OFF',
+                        '-DBUILD_TOOLS=OFF', '-DBUILD_TESTS=OFF',
+                        '-DCMAKE_JOB_POOLS=ironsignal=2',
+                        '-DCMAKE_JOB_POOL_COMPILE=ironsignal'
+                targets 'VanillaRA'
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path new File(repoRoot, 'CMakeLists.txt')
+            version '3.25.0+'
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += sdlJava
+            // libSDL2.so and libopenal.so built by fetch-deps.sh.
+            jniLibs.srcDirs += file("${buildDir}/depsLibs")
+            // The painting of the icon comes with the game data. Without it a plain colour lets the app build.
+            if (!file('src/main/res/mipmap-xxxhdpi/ic_launcher_art.webp').exists()) {
+                res.srcDirs += file('src/placeholder/res')
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging false
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+def copyDepsLibs = tasks.register('copyDepsLibs', Sync) {
+    from("${prefix}/lib") {
+        include 'libSDL2.so', 'libopenal.so'
+    }
+    into layout.buildDirectory.dir('depsLibs/arm64-v8a')
+}
+
+def checkDeps = tasks.register('checkDeps') {
+    doLast {
+        if (!new File(prefix, 'lib/libSDL2.so').isFile() || !sdlJava.isDirectory()) {
+            throw new GradleException('Dependencies missing: run ironsignal/android/fetch-deps.sh first.')
+        }
+    }
+}
+
+// Packs the game data into assets/gamedata/ together with a manifest that
+// versions it: the app replaces its copy whenever the manifest changes.
+abstract class PackGameData extends DefaultTask {
+    @Input
+    @Optional
+    abstract Property<String> getSource()
+
+    @InputFiles
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract ConfigurableFileCollection getData()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutput()
+
+    @TaskAction
+    void pack() {
+        def files = data.files.findAll { it.isFile() }.sort { it.name }
+        if (!source.isPresent() || files.isEmpty()) {
+            throw new GradleException('No game data. Pass -Pironsignal.gameData=<folder with *.mix and models.bin>.')
+        }
+        def target = new File(output.get().asFile, 'gamedata')
+        target.deleteDir()
+        target.mkdirs()
+        def manifest = new StringBuilder()
+        files.each { file ->
+            if (file.name != file.name.toLowerCase(Locale.ROOT)) {
+                throw new GradleException("Game data names must be lower case: ${file.name}")
+            }
+            def digest = java.security.MessageDigest.getInstance('SHA-256')
+            def bytes = file.bytes
+            new File(target, file.name).bytes = bytes
+            manifest << "${file.name} ${bytes.length} ${digest.digest(bytes).encodeHex()}\n"
+        }
+        new File(target, 'manifest.txt').setText(manifest.toString(), 'UTF-8')
+    }
+}
+
+def packGameData = tasks.register('packGameData', PackGameData) {
+    if (gameData != null) {
+        source.set(gameData)
+        data.from(fileTree(dir: rootProject.file(gameData), include: ['*.mix', 'models.bin', '*.aud', '*.jpg', 'later.txt']))
+    }
+}
+
+// The lobby is the same page as in the browser.
+abstract class PackLobby extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getSource()
+
+    @InputFiles
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract ConfigurableFileCollection getMusic()
+
+    // What the mark of version.py depends on.
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getGame()
+
+    @Input
+    @Optional
+    abstract Property<String> getDataFolder()
+
+    // Texts of the operator, and the licences of the whole program.
+    @InputFiles
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract ConfigurableFileCollection getLegal()
+
+    @Input
+    abstract Property<String> getLegalFolder()
+
+    @Inject
+    abstract ExecOperations getPrograms()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutput()
+
+    @Inject
+    abstract FileSystemOperations getFiles()
+
+    @TaskAction
+    void pack() {
+        files.sync {
+            from(source) {
+                exclude '*.py', '__pycache__', 'tests', '*.md', 'licences', 'legal.css'
+            }
+            from(music) {
+                into 'music'
+            }
+            into output.dir('lobby')
+        }
+        programs.exec {
+            commandLine 'python3', source.file('legal.py').get().asFile, output.dir('lobby').get().asFile, legalFolder.get()
+        }
+        if (dataFolder.present) {
+            programs.exec {
+                commandLine 'python3', source.file('version.py').get().asFile, dataFolder.get(), output.file('lobby/js/version.js').get().asFile
+            }
+        }
+    }
+}
+
+def packLobby = tasks.register('packLobby', PackLobby) {
+    source = new File(repoRoot, 'ironsignal/lobby')
+    legalFolder = legalTexts == null ? '' : rootProject.file(legalTexts).path
+    legal.from(new File(repoRoot, 'License.txt'))
+    if (legalTexts != null) {
+        legal.from(fileTree(dir: rootProject.file(legalTexts), include: ['*.md', 'values.json']))
+    }
+    if (gameData != null) {
+        music.from(new File(rootProject.file(gameData), 'music/theme.mp3'))
+        dataFolder = rootProject.file(gameData).path
+        game.from(fileTree(dir: rootProject.file(gameData), include: '*.mix'), new File(repoRoot, 'redalert'), new File(repoRoot, 'common'))
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets.addGeneratedSourceDirectory(packGameData, { it.output })
+        variant.sources.assets.addGeneratedSourceDirectory(packLobby, { it.output })
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn checkDeps, copyDepsLibs
+}

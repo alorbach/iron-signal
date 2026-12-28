@@ -1,0 +1,15 @@
+Iron Signal, credits
+
+Engine: Vanilla Conquer, based on the source code that Electronic Arts released. GPLv3 with additional terms.
+Sound output: OpenAL Soft (LGPL) in the Android app, the OpenAL of Emscripten (MIT) in the browser.
+Window, input and pictures on the screen: SDL2 (zlib licence).
+Reading of music, voices and pictures: stb_vorbis and stb_image by Sean Barrett (MIT), dr_mp3 by David Reid (public domain).
+Lettering: Barlow (SIL Open Font License).
+
+Music: made for this game with Suno (suno.com).
+Sound effects and voices: made for this game with ElevenLabs (elevenlabs.io). No voices of real persons were cloned.
+Pictures: made for this game with the image generator of OpenAI (Codex).
+
+Versions that were built without these recordings use calculated sounds and music of the project and this speech:
+made with Piper (MIT, github.com/rhasspy/piper), voice model en-us-libritts-high,
+trained on LibriTTS, licence CC BY 4.0, http://www.openslr.org/60/. The recordings were edited.

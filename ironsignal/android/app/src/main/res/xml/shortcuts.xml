@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="import_data"
+        android:shortcutShortLabel="@string/shortcut_import">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="org.ironsignal.game.ImportActivity"
+            android:targetPackage="org.ironsignal.game" />
+    </shortcut>
+</shortcuts>
