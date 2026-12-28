@@ -54,6 +54,8 @@ These do not change the simulation:
 - Touch players get buttons for the keys of computer players: groups 1 to 4 (hold to store),
   home, select all, stop, guard, scatter, force attack and force move. The buttons press the
   same keys, so the orders are the same.
+- Selecting never takes units in unexplored land. In the original a frame or "select all in view"
+  marked enemies there and gave them away.
 
 ## Mouse and keyboard
 

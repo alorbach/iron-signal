@@ -2835,6 +2835,12 @@ bool DisplayClass::Good_Reinforcement_Cell(CELL outcell, CELL incell, SpeedType 
     return (true);
 }
 
+// Selecting must not reveal what stands in unexplored land.
+static bool Is_On_Known_Land(ObjectClass const* object)
+{
+    return (Debug_Unshroud || Map[object->Center_Coord()].Is_Mapped(PlayerPtr));
+}
+
 /***********************************************************************************************
  * DisplayClass::Select_These -- All selectable objects in region are selected.                *
  *                                                                                             *
@@ -2905,7 +2911,7 @@ void DisplayClass::Select_These(COORDINATE coord1, COORDINATE coord2, bool addit
         **	Only try to select objects that are allowed to be selected, and are within the bounding box.
         */
         HouseClass* hptr = HouseClass::As_Pointer(obj->Owner());
-        if (obj->Class_Of().IsSelectable && obj->What_Am_I() != RTTI_BUILDING
+        if (obj->Class_Of().IsSelectable && obj->What_Am_I() != RTTI_BUILDING && Is_On_Known_Land(obj)
             && (!obj->Is_Techno() || !((TechnoClass*)obj)->Is_Cloaked(PlayerPtr))
             && (Scene3D_Band_Used() ? Scene3D_In_Band(obj) : x >= x1 && x <= x2 && y >= y1 && y <= y2)) {
             bool old_allow_voice = AllowVoice;
@@ -2932,7 +2938,8 @@ void DisplayClass::Select_These(COORDINATE coord1, COORDINATE coord2, bool addit
         /*
         **	Only try to select objects that are allowed to be selected, and are within the bounding box.
         */
-        if (aircraft->Class->IsSelectable && !aircraft->Is_Cloaked(PlayerPtr) && !aircraft->Is_Selected_By_Player()
+        if (aircraft->Class->IsSelectable && Is_On_Known_Land(aircraft) && !aircraft->Is_Cloaked(PlayerPtr)
+            && !aircraft->Is_Selected_By_Player()
             && (Scene3D_Band_Used() ? Scene3D_In_Band(aircraft) : x >= x1 && x <= x2 && y >= y1 && y <= y2)) {
             bool old_allow_voice = AllowVoice;
             bool is_player_controlled = aircraft->House->IsPlayerControl;

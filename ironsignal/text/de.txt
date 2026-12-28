@@ -259,6 +259,7 @@ Right click: send units = Rechtsklick: Einheiten schicken
 Enemies need a radar dome = Gegner erst mit Radarturm
 %d selected = %d ausgewählt
 To the base = Zur Basis
+No room: clear units away or drive on = Kein Platz: Einheiten weg oder weiterfahren
 Select all in view = Alle im Bild wählen
 Stop = Anhalten
 Guard this area = Gebiet bewachen

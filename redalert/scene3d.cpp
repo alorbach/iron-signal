@@ -1352,6 +1352,9 @@ void Add_Marks(ObjectClass* object, float line)
     bool hurt = Rule.HealthBarDisplayMode == RulesClass::HB_ALWAYS
                 || (Rule.HealthBarDisplayMode == RulesClass::HB_DAMAGED && object->Strength < object->Class_Of().MaxStrength);
     Outline o;
+    if (!Can_See(object->Center_Coord())) {
+        return; // Not drawn either. Marks would show enemies where nobody has been yet.
+    }
     if ((!selected && !hurt) || !object->Is_Techno() || ((TechnoClass*)object)->Is_Cloaked(PlayerPtr) || !Outline_Of(object, o)) {
         return;
     }
@@ -1719,7 +1722,8 @@ void Lay_Out_For_Fingers(float W, float H, float unit, Video3DLayout& layout)
         } else {
             const float top_edge = column <= 0 || Hud_Place.Head.X < view_w - edge ? head + edge * 0.5f : edge;
             const float low = H - 2.3f * place.Step; // The buttons at the right begin here.
-            const float size = std::min(24 * unit, low - top_edge);
+            // Beside the open building list the battlefield is narrow, the small map must not cover what happens there.
+            const float size = std::min((column > 0 ? 15 : 24) * unit, low - top_edge);
             Hud_Place.Radar = Hud_Place.Chart = Mini_Map_Fit(Render3D::Rect{view_w - edge - size, top_edge, size, size}, 1);
         }
     }
