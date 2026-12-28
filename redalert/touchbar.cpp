@@ -29,6 +29,8 @@ enum ButtonType
     FRAME,
     FOLD,
     CONFIRM, // Builds where the footprint lies.
+    ADD,     // Makes the selection the next free group.
+    MORE,    // The orders that are needed less often.
     HOME,
     ALL,
     STOP,
@@ -47,7 +49,7 @@ enum ButtonType
 const float FILL = 0.9f;       // Diameter of a button, the rest of a step is space.
 const float DRAG = 2.5f;       // Millimetres until a finger on the building icons scrolls them.
 const float HOLD_TIME = 0.42f; // Holding a group button this long stores the selection in it.
-const uint32_t INK = 0xFFE4F0F4, DIM = 0xFF727A7C, BACK = 0xA0181C14, RIM = 0xC05A9DB4, PRESSED = 0xD03C6474, ACTIVE = 0xE02838C8, READY = 0xE0408830;
+const uint32_t INK = 0xFFE4F0F4, BACK = 0xA0181C14, RIM = 0xC05A9DB4, PRESSED = 0xD03C6474, ACTIVE = 0xE02838C8, READY = 0xE0408830;
 
 bool IsShown = false;
 bool HasOrders = false; // Something of the player is selected.
@@ -58,6 +60,7 @@ float HeldTime = 0;
 bool HeldDone = false;
 bool IsFolded = false;  // Radar and building buttons make room for the battlefield.
 bool IsFraming = false; // The next drag draws a selection frame.
+bool IsOpen = false;    // The orders behind MORE are shown.
 bool Sticky[2] = {false, false}; // Force attack, force move.
 
 // A finger on the building icons: a tap builds, holding cancels, moving scrolls.
@@ -208,6 +211,15 @@ void Icon(int button, Pen const& p)
         p.Line(-0.7f, 0, 0.7f, 0);
         p.Line(-0.7f, 0.55f, 0.7f, 0.55f);
         break;
+    case ADD:
+        p.Line(-0.75f, 0, 0.75f, 0);
+        p.Line(0, -0.75f, 0, 0.75f);
+        break;
+    case MORE:
+        for (int i = -1; i <= 1; i++) {
+            Ring(p.X + i * 0.7f * p.Scale, p.Y, 0, 0.2f * p.Scale, p.Color);
+        }
+        break;
     case CONFIRM:
         p.Line(-0.75f, 0.05f, -0.2f, 0.6f, 0.3f);
         p.Line(-0.2f, 0.6f, 0.8f, -0.55f, 0.3f);
@@ -280,6 +292,35 @@ bool Own_Selection()
     return false;
 }
 
+// True if the whole selection already is one of the four groups. Storing it again would empty that one.
+bool Selection_Is_Group()
+{
+    int group = -1;
+    for (int index = 0; index < CurrentObject.Count(); index++) {
+        ObjectClass* object = CurrentObject[index];
+        if (object->Is_Foot() && ((FootClass*)object)->House->IsPlayerControl) {
+            const int own = ((FootClass*)object)->Group;
+            if (own < 0 || own > 3 || (group != -1 && own != group)) {
+                return false;
+            }
+            group = own;
+        }
+    }
+    return group != -1;
+}
+
+// The first group without units, or -1.
+int Free_Group()
+{
+    bool selected;
+    for (int group = 0; group < 4; group++) {
+        if (!Group_Exists(group, selected)) {
+            return group;
+        }
+    }
+    return -1;
+}
+
 void Press_Key(unsigned key)
 {
     Keyboard->Put((unsigned short)key);
@@ -325,6 +366,18 @@ void Tap(int button)
     case MENU:
         Press_Key(KN_ESC);
         break;
+    case ADD:
+        if (Free_Group() >= 0) {
+            Store_Group(Free_Group());
+        }
+        break;
+    case MORE:
+        IsOpen = !IsOpen;
+        if (!IsOpen) {
+            Set_Sticky(0, false);
+            Set_Sticky(1, false);
+        }
+        break;
     case CONFIRM:
         Touch_Click(0, Touch_X, Touch_Y);
         break;
@@ -350,12 +403,15 @@ void Tap(int button)
         break;
     case STOP:
         Press_Key(Options.KeyStop);
+        IsOpen = false;
         break;
     case GUARD:
         Press_Key(Options.KeyGuard);
+        IsOpen = false;
         break;
     case SCATTER:
         Press_Key(Options.KeyScatter);
+        IsOpen = false;
         break;
     case FORCE_ATTACK:
     case FORCE_MOVE: {
@@ -370,15 +426,18 @@ void Tap(int button)
     }
 }
 
-// The groups stand above each other at the left edge, everything else lies below. Returns false for a hidden button.
+// The groups stand above each other at the left edge, the first one next to the thumb. Everything else lies below, the rare
+// orders in a second row. Returns false for a hidden button.
 bool Where(int button, float& x, float& y)
 {
     const float step = Touch_Place.Step;
     x = step * 0.55f;
     y = Touch_Place.Bottom - step * 0.55f;
-    if (button <= GROUP_4) {
-        y -= step * (GROUP_4 + 1 - button);
-        return true;
+    if (button <= GROUP_4 || button == ADD) {
+        bool selected;
+        const int group = button == ADD ? Free_Group() : button - GROUP_1;
+        y -= step * (group + 1);
+        return button == ADD ? group >= 0 && HasOrders && !IsPlacing && !Selection_Is_Group() : Group_Exists(group, selected);
     }
     if (button == MENU) {
         x = Touch_Place.MenuX;
@@ -394,20 +453,21 @@ bool Where(int button, float& x, float& y)
         y -= step * (button == FRAME ? 0.0f : 1.05f);
         return button == FRAME ? !IsPlacing : Map.IsSidebarActive || Options.ToggleSidebar;
     }
-    x += step * (button - HOME);
     if (IsPlacing) {
-        x = button == CANCEL ? step * 2.55f : x;
-        return button == CANCEL || button < FIRST_ORDER;
+        x += step * (button == CANCEL ? 2 : button - HOME);
+        return button == CANCEL || button == HOME || button == ALL;
     }
-    if (button == CANCEL && x > Touch_Place.Right - step * 1.55f) { // No room beside the frame, so above the other two there.
-        x = Touch_Place.Right - step * 0.55f;
-        y -= step * 2.1f;
-        if (Hud_Place.Radar.W > 0 && y - step * FILL / 2 < Hud_Place.Radar.Y + Hud_Place.Radar.H) {
-            x -= step * 1.05f;
-            y += step * 1.05f;
-        }
+    if (button == CANCEL) { // Beside the frame.
+        x = Touch_Place.Right - step * 1.6f;
+        return HasOrders;
     }
-    return button < FIRST_ORDER || HasOrders;
+    if (button >= FIRST_ORDER) {
+        x += step * (button - FIRST_ORDER + 1);
+        y -= step * 1.05f;
+        return HasOrders && IsOpen;
+    }
+    x += step * (button == MORE ? 2 : button - HOME);
+    return button != MORE || HasOrders;
 }
 
 float Radius_Of(int button)
@@ -532,8 +592,9 @@ void Touch_Bar_Draw(float seconds)
         Scene3D_Suggest_Place(Touch_X, Touch_Y);
     }
     IsPlacing = Map.PendingObject != NULL || Map.IsTargettingMode != SPC_NONE;
-    if (!HasOrders) {
+    if (!HasOrders || IsPlacing) {
         Touch_Bar_Order_Given();
+        IsOpen = false;
     }
     seconds = std::min(seconds, 0.07f); // Slow pictures must not turn a tap into holding.
 
@@ -563,18 +624,20 @@ void Touch_Bar_Draw(float seconds)
             continue;
         }
         const float radius = Radius_Of(i);
-        bool selected = false, on = i == FRAME ? IsFraming : (i == FORCE_ATTACK || i == FORCE_MOVE) && Sticky[i - FORCE_ATTACK];
-        bool full = i > GROUP_4 || Group_Exists(i - GROUP_1, selected);
-        Ring(x, y, 0, radius, i == CONFIRM ? READY : on ? ACTIVE : i == Held ? PRESSED : BACK);
+        bool selected = false, on = i == FRAME ? IsFraming : i == MORE ? IsOpen : (i == FORCE_ATTACK || i == FORCE_MOVE) && Sticky[i - FORCE_ATTACK];
+        if (i <= GROUP_4) {
+            Group_Exists(i - GROUP_1, selected);
+        }
+        Ring(x, y, 0, radius, i == CONFIRM ? READY : on ? (i == MORE ? PRESSED : ACTIVE) : i == Held ? PRESSED : BACK);
         Ring(x, y, radius * 0.93f, radius, selected ? INK : RIM);
         if (i == Held && i <= GROUP_4) {
             Ring(x, y, radius * 0.84f, radius, INK, std::min(1.0f, HeldTime / HOLD_TIME));
         }
-        Pen pen = {x, y, radius * 0.5f, full ? INK : DIM};
+        Pen pen = {x, y, radius * 0.5f, INK};
         Icon(i, pen);
-        if (i == Held && i >= HOME) { // Says what it is before the finger lets go.
+        if (i == Held && i >= ADD) { // Says what it is before the finger lets go.
             const float size = 3.4f * Touch_Place.Unit;
-            const char* name = Touch_Bar_Order_Name(i - HOME);
+            const char* name = i == ADD ? Translated("New group") : i == MORE ? Translated("More orders") : Touch_Bar_Order_Name(i - HOME);
             const float w = Hud_Text_Width(name, size) + size;
             const Render3D::Rect plate = {std::max(size * 0.3f, std::min(x - w / 2, Touch_Place.Right - w)), y - radius - size * 2.1f, w, size * 1.7f};
             Hud_Plate(plate, size * 0.25f);
@@ -643,7 +706,7 @@ bool Touch_Bar_Finger(TouchPhase phase, long long id, float x, float y)
     return true;
 }
 
-static const char* const ButtonNames[BUTTON_COUNT] = {"group1", "group2", "group3", "group4", "menu", "frame", "fold", "confirm", "home", "all",
+static const char* const ButtonNames[BUTTON_COUNT] = {"group1", "group2", "group3", "group4", "menu", "frame", "fold", "confirm", "add", "more", "home", "all",
                                                        "stop", "guard", "scatter", "attack", "move", "cancel"};
 
 bool Touch_Bar_Place(const char* name, float& x, float& y, float& radius)
@@ -673,6 +736,7 @@ std::string Touch_Bar_Describe(void)
 
 void Touch_Bar_Order_Given(void)
 {
+    IsOpen = IsOpen && !Sticky[0] && !Sticky[1]; // Force attack and force move count for one order.
     Set_Sticky(0, false);
     Set_Sticky(1, false);
 }

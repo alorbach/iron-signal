@@ -114,6 +114,7 @@ set(REDALERT_SRC
     scenario.cpp
     scene3d.cpp
     touchbar.cpp
+    orderlist.cpp
     training.cpp
     hud.cpp
     sheet.cpp
