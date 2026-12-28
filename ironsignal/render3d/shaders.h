@@ -1298,7 +1298,9 @@ out vec4 oColor;
 void main()
 {
     float cover = texture(uFont, max(vUv, 0.0)).r;
-    float a = vColor.a * (vUv.x < 0.0 ? 1.0 : cover);
+    float far = length(vUv + vec2(4.0, 0.0)); // From the middle of a round dot.
+    float spot = clamp((1.0 - far) / max(fwidth(far), 0.001) + 0.5, 0.0, 1.0);
+    float a = vColor.a * (vUv.x < -2.0 ? spot : vUv.x < 0.0 ? 1.0 : cover);
     oColor = vec4(vColor.rgb * a, a);
 }
 )";
@@ -1443,17 +1445,103 @@ void main()
 }
 )";
 
+// The small map knows one colour and one kind of land for every cell. Between the cells the borders become curves: of the nine cells
+// around a point the kind with the greatest share wins, and the shares of a quadratic spline change smoothly.
 static const char CHART_FRAGMENT[] = R"(
 uniform sampler2D uPicture;
+uniform float uCellsPerPixel;
 in vec2 vUv;
 out vec4 oColor;
+const int WATER = 2, ROCK = 4, ORE = 7, GEMS = 8, WALL = 9, TREES = 32;
+float dice(vec2 at)
+{
+    uvec2 q = uvec2(ivec2(at) + 512) * uvec2(1597334673u, 3812015801u);
+    uint n = (q.x ^ q.y) * 1597334673u;
+    return float(n >> 8) / 16777215.0;
+}
+float noise(vec2 at)
+{
+    vec2 i = floor(at), f = at - i;
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(dice(i), dice(i + vec2(1, 0)), f.x), mix(dice(i + vec2(0, 1)), dice(i + vec2(1, 1)), f.x), f.y);
+}
+float height(int kind)
+{
+    return kind == WATER ? -0.6 : kind == ROCK ? 0.9 : kind == WALL ? 0.7 : kind == ORE || kind == GEMS ? 0.35 : 0.0;
+}
 void main()
 {
-    // Light from the upper left on the edges of the land, so that the small picture has some depth.
-    vec2 d = vec2(0.6 / 128.0);
-    vec3 color = texture(uPicture, vUv).rgb;
-    float rise = dot(color - texture(uPicture, vUv - d).rgb, vec3(0.333));
-    oColor = vec4(color * (1.0 + clamp(rise * 1.6, -0.22, 0.22)), 1.0);
+    vec2 cell = vUv * 128.0;
+    vec2 at = cell + 0.45 * (vec2(noise(cell * 0.9), noise(cell * 0.9 + 37.0)) - 0.5); // Nature draws no straight lines.
+    vec2 middle = floor(at), f = at - middle - 0.5;
+    vec3 wx = vec3(0.5 * (0.5 - f.x) * (0.5 - f.x), 0.75 - f.x * f.x, 0.5 * (0.5 + f.x) * (0.5 + f.x));
+    vec3 wy = vec3(0.5 * (0.5 - f.y) * (0.5 - f.y), 0.75 - f.y * f.y, 0.5 * (0.5 + f.y) * (0.5 + f.y));
+    vec3 dx = vec3(f.x - 0.5, -2.0 * f.x, f.x + 0.5), dy = vec3(f.y - 0.5, -2.0 * f.y, f.y + 0.5);
+    vec4 color[9];
+    int kind[9];
+    float share[9];
+    float known = 0.0, trees = 0.0;
+    bool isMixed = false;
+    vec2 slope = vec2(0.0);
+    for (int i = 0; i < 9; i++) {
+        int x = i % 3, y = i / 3;
+        vec4 c = texelFetch(uPicture, clamp(ivec2(middle) + ivec2(x - 1, y - 1), ivec2(0), ivec2(127)), 0);
+        int k = int(c.a * 255.0 + 0.5);
+        float w = wx[x] * wy[y];
+        vec2 change = vec2(dx[x] * wy[y], wx[x] * dy[y]);
+        if (k >= TREES) {
+            k -= TREES;
+            trees += w;
+            slope += change * 0.8;
+        }
+        color[i] = c;
+        kind[i] = k;
+        isMixed = isMixed || k != kind[0];
+        share[i] = k == 0 ? 0.0 : w;
+        known += share[i];
+        slope += change * height(k);
+    }
+    float first = 0.0, second = 0.0;
+    vec3 one = vec3(0.0), two = vec3(0.0);
+    int best = 0;
+    for (int i = 0; i < (isMixed ? 9 : 1); i++) { // Mostly all nine are the same.
+        if (kind[i] == 0) {
+            continue;
+        }
+        float sum = 0.0;
+        vec3 mixed = vec3(0.0);
+        bool isNew = true;
+        for (int j = 0; j < 9; j++) {
+            if (kind[j] == kind[i]) {
+                isNew = isNew && j >= i;
+                sum += share[j];
+                mixed += share[j] * color[j].rgb;
+            }
+        }
+        if (isNew && sum > first) {
+            second = first;
+            two = one;
+            first = sum;
+            one = mixed / max(sum, 1e-4);
+            best = kind[i];
+        } else if (isNew && sum > second) {
+            second = sum;
+            two = mixed / max(sum, 1e-4);
+        }
+    }
+    vec3 land = mix(two, one, 0.5 + 0.5 * clamp((first - second) / max(1.5 * uCellsPerPixel, 0.12), 0.0, 1.0));
+    float grain = 0.6 * noise(cell * 0.8) + noise(cell * 0.3 + 11.0) - 0.8;
+    if (best == WATER) {
+        land *= 1.0 + 0.08 * grain + 0.55 * clamp(1.0 - first, 0.0, 0.5); // Shallow at the shore.
+    } else if (best == ORE || best == GEMS) {
+        land *= 0.80 + 0.40 * noise(cell * 1.5);
+    } else {
+        land *= 1.0 + (best == ROCK ? 0.36 : 0.20) * grain;
+    }
+    float crowns = smoothstep(0.30, 0.55, trees + 0.5 * (noise(cell * 1.9 + 5.0) - 0.5));
+    land *= mix(vec3(1.0), vec3(0.46, 0.58, 0.48), crowns);
+    land *= 1.0 + clamp(0.42 * dot(slope, vec2(0.7, 0.7)), -0.34, 0.34); // Light from the upper left.
+    oColor = vec4(mix(vec3(0.051, 0.067, 0.082), land, smoothstep(0.30, 0.75, known)), 1.0);
 }
 )";
 

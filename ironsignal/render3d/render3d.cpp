@@ -1645,6 +1645,7 @@ void Draw_Chart(const Scene& scene, int width, int height)
     glUniform1i(Uniform(ChartProgram, "uPicture"), 0);
     const float k = 1.0f / MAP_SIZE;
     glUniform4f(Uniform(ChartProgram, "uSource"), chart.Source.X * k, chart.Source.Y * k, chart.Source.W * k, chart.Source.H * k);
+    glUniform1f(Uniform(ChartProgram, "uCellsPerPixel"), chart.Source.W / std::max(1.0f, chart.Target.W));
     glUniform4f(Uniform(ChartProgram, "uTarget"), chart.Target.X, chart.Target.Y, chart.Target.W, chart.Target.H);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, ChartTexture);
@@ -2127,7 +2128,7 @@ bool Init_Graphics()
     SightTexture = Plain_Texture(GL_LINEAR);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, MAP_SIZE, MAP_SIZE, 0, GL_RED, GL_UNSIGNED_BYTE, nullptr);
     WaterTexture = Plain_Texture(GL_LINEAR);
-    ChartTexture = Plain_Texture(GL_LINEAR);
+    ChartTexture = Plain_Texture(GL_NEAREST);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, MAP_SIZE, MAP_SIZE, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
     ChartIsEmpty = true;
     PixelTexture = Plain_Texture(GL_NEAREST);

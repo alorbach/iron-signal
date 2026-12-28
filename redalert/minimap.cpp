@@ -50,6 +50,20 @@ void Fill(float x0, float y0, float x1, float y1, uint32_t color)
     Corner(x0, y1, color), Corner(x1, y0, color), Corner(x1, y1, color);
 }
 
+// A round dot, whole or not at all.
+void Dot(float x, float y, float radius, uint32_t color)
+{
+    if (x < Place.X || y < Place.Y || x > Place.X + Place.W || y > Place.Y + Place.H) {
+        return;
+    }
+    const float reach = radius + 1, uv = reach / radius; // Room for the soft edge.
+    const float side[6][2] = {{-1, -1}, {1, -1}, {-1, 1}, {-1, 1}, {1, -1}, {1, 1}};
+    for (int i = 0; i < 6; i++) {
+        const Render3D::InkVertex v = {x + side[i][0] * reach, y + side[i][1] * reach, -4 + side[i][0] * uv, side[i][1] * uv, color};
+        Out->ChartInk.push_back(v);
+    }
+}
+
 // A line, cut off at the edges of the map.
 void Line(float x0, float y0, float x1, float y1, float width, uint32_t color)
 {
@@ -72,10 +86,14 @@ void Line(float x0, float y0, float x1, float y1, float width, uint32_t color)
     if (from >= to || length < 0.01f) {
         return;
     }
-    const float nx = -dy / length * width / 2, ny = dx / length * width / 2;
+    const float half = width / 2 + 1, nx = -dy / length * half, ny = dx / length * half; // Room for the soft edge.
     const float ax = x0 + dx * from, ay = y0 + dy * from, bx = x0 + dx * to, by = y0 + dy * to;
-    Corner(ax + nx, ay + ny, color), Corner(bx + nx, by + ny, color), Corner(ax - nx, ay - ny, color);
-    Corner(ax - nx, ay - ny, color), Corner(bx + nx, by + ny, color), Corner(bx - nx, by - ny, color);
+    const float v = half / (width / 2);
+    const Render3D::InkVertex corners[4] = {{ax + nx, ay + ny, -4, v, color}, {bx + nx, by + ny, -4, v, color}, {ax - nx, ay - ny, -4, -v, color}, {bx - nx, by - ny, -4, -v, color}};
+    const int order[6] = {0, 1, 2, 2, 1, 3};
+    for (int i = 0; i < 6; i++) {
+        Out->ChartInk.push_back(corners[order[i]]);
+    }
 }
 
 float Window_X(float cell)
@@ -104,7 +122,7 @@ const Tint ROCK_TINT[LOOK_COUNT] = {{112, 100, 84}, {98, 66, 54}, {76, 64, 58}, 
 const Tint ROAD_TINT[LOOK_COUNT] = {{134, 118, 88}, {66, 68, 72}, {80, 78, 76}, {226, 192, 138}, {98, 86, 78}, {146, 122, 86}};
 const Tint ROUGH_TINT[LOOK_COUNT] = {{112, 96, 62}, {112, 104, 90}, {106, 92, 76}, {176, 124, 76}, {92, 56, 42}, {116, 88, 52}};
 
-// One dot of colour for every cell of the map.
+// Colour and kind of every cell of the map.
 void Paint_Land(std::vector<uint32_t>& pixels)
 {
     const bool is_snow = Scen.Theater == THEATER_SNOW, is_inside = Scen.Theater == THEATER_INTERIOR;
@@ -112,13 +130,13 @@ void Paint_Land(std::vector<uint32_t>& pixels)
     const bool is_lava = look == LOOK_VOLCANO;
     pixels.resize(MAP_CELL_TOTAL);
     for (CELL cell = 0; cell < MAP_CELL_TOTAL; cell++) {
-        const uint32_t dice = ((uint32_t)cell * 2654435761U) >> 24;
         if (!Is_Known(cell)) {
-            pixels[cell] = Color(13, 17, 21);
+            pixels[cell] = Color(13, 17, 21, Render3D::CHART_UNKNOWN);
             continue;
         }
         CellClass const& c = Map[cell];
         float r = 86, g = 98, b = 54;
+        int kind = Render3D::CHART_GROUND;
         if (is_snow) {
             r = 176, g = 186, b = 198;
         } else if (is_inside) {
@@ -128,15 +146,18 @@ void Paint_Land(std::vector<uint32_t>& pixels)
         }
         switch (c.Land_Type()) {
         case LAND_WATER:
+            kind = Render3D::CHART_WATER;
             r = 28, g = 62, b = 84;
             if (is_lava) {
                 r = 236, g = 92, b = 24;
             }
             break;
         case LAND_RIVER:
+            kind = Render3D::CHART_WATER;
             r = 36, g = 72, b = 92;
             break;
         case LAND_BEACH:
+            kind = Render3D::CHART_BEACH;
             r = 158, g = 136, b = 92;
             if (is_lava) {
                 r = 132, g = 58, b = 30;
@@ -144,37 +165,43 @@ void Paint_Land(std::vector<uint32_t>& pixels)
             break;
         case LAND_ROCK:
         case LAND_WALL:
+            kind = Render3D::CHART_ROCK;
             r = ROCK_TINT[look].R, g = ROCK_TINT[look].G, b = ROCK_TINT[look].B;
             if (is_inside) {
                 r = 30, g = 31, b = 33;
             }
             break;
         case LAND_ROAD:
+            kind = Render3D::CHART_ROAD;
             r = ROAD_TINT[look].R, g = ROAD_TINT[look].G, b = ROAD_TINT[look].B;
             break;
         case LAND_ROUGH:
+            kind = Render3D::CHART_ROUGH;
             r = ROUGH_TINT[look].R, g = ROUGH_TINT[look].G, b = ROUGH_TINT[look].B;
             break;
         default:
             break;
         }
+        if (c.Overlay >= OVERLAY_GOLD1 && c.Overlay <= OVERLAY_GOLD4) {
+            r = 222, g = 168, b = 52;
+            kind = Render3D::CHART_ORE;
+        } else if (c.Overlay >= OVERLAY_GEMS1 && c.Overlay <= OVERLAY_GEMS4) {
+            r = 176, g = 92, b = 214;
+            kind = Render3D::CHART_GEMS;
+        } else if (c.Overlay != OVERLAY_NONE && OverlayTypeClass::As_Reference(c.Overlay).IsWall) {
+            r = 168, g = 164, b = 152;
+            kind = Render3D::CHART_WALL;
+        } else if (c.Smudge != SMUDGE_NONE && c.Smudge >= SMUDGE_BIB1) {
+            r = 128, g = 124, b = 114;
+            kind = Render3D::CHART_PAVED;
+        }
         for (ObjectClass const* object = c.Cell_Occupier(); object != NULL; object = object->Next) {
             if (object->What_Am_I() == RTTI_TERRAIN) {
-                r *= 0.52f, g *= 0.62f, b *= 0.55f;
+                kind += Render3D::CHART_TREES;
                 break;
             }
         }
-        if (c.Overlay >= OVERLAY_GOLD1 && c.Overlay <= OVERLAY_GOLD4) {
-            r = 222, g = 168, b = 52;
-        } else if (c.Overlay >= OVERLAY_GEMS1 && c.Overlay <= OVERLAY_GEMS4) {
-            r = 176, g = 92, b = 214;
-        } else if (c.Overlay != OVERLAY_NONE && OverlayTypeClass::As_Reference(c.Overlay).IsWall) {
-            r = 168, g = 164, b = 152;
-        } else if (c.Smudge != SMUDGE_NONE && c.Smudge >= SMUDGE_BIB1) {
-            r = 128, g = 124, b = 114;
-        }
-        const float tone = 0.92f + 0.16f * dice / 255.0f;
-        pixels[cell] = Color(r * tone, g * tone, b * tone);
+        pixels[cell] = Color(r, g, b, kind);
     }
 }
 
@@ -227,6 +254,32 @@ void Watch(TechnoClass const* object)
     old = object->Strength;
 }
 
+// The outline that a building has on the ground, with a lighter edge at the top.
+void Add_Building(BuildingClass const* object, float cell, float line)
+{
+    const CELL corner = Coord_Cell(object->Coord);
+    const uint32_t color = House_Color(object);
+    for (int pass = 0; pass < 3; pass++) {
+        for (short const* offset = object->Class->Occupy_List(); *offset != REFRESH_EOL; offset++) {
+            const CELL at = corner + *offset;
+            const float x = Window_X((float)Cell_X(at)), y = Window_Y((float)Cell_Y(at)), rim = line * 0.6f;
+            if (pass == 0) {
+                Fill(x - rim, y - rim, x + cell + rim, y + cell + rim, 0xFF101418);
+            } else if (pass == 1) {
+                Fill(x, y, x + cell, y + cell, color);
+            } else {
+                bool is_edge = true;
+                for (short const* other = object->Class->Occupy_List(); *other != REFRESH_EOL; other++) {
+                    is_edge = is_edge && *other != *offset - MAP_CELL_W;
+                }
+                if (is_edge) {
+                    Fill(x, y, x + cell, y + cell * 0.3f, 0x60FFFFFF);
+                }
+            }
+        }
+    }
+}
+
 template <class T> void Add_Dots(TFixedIHeapClass<T>& heap, bool has_radar, float size)
 {
     for (int index = 0; index < heap.Count(); index++) {
@@ -238,8 +291,8 @@ template <class T> void Add_Dots(TFixedIHeapClass<T>& heap, bool has_radar, floa
         const COORDINATE at = object->Center_Coord();
         const float x = Window_X((float)Coord_X(at) / CELL_LEPTON_W), y = Window_Y((float)Coord_Y(at) / CELL_LEPTON_H);
         const float half = size / 2, rim = half + std::max(0.7f, size * 0.2f);
-        Fill(x - rim, y - rim, x + rim, y + rim, 0xA0000000);
-        Fill(x - half, y - half, x + half, y + half, object->Is_Selected_By_Player() ? 0xFFFFFFFF : House_Color(object));
+        Dot(x, y, rim, 0xA0000000);
+        Dot(x, y, half, object->Is_Selected_By_Player() ? 0xFFFFFFFF : House_Color(object));
     }
 }
 } // namespace
@@ -291,11 +344,7 @@ void Mini_Map_Draw(Render3D::Scene& scene, Area const& at, float line, float sec
         BuildingClass* object = Buildings.Ptr(index);
         if (Is_Shown(object, has_radar)) {
             Watch(object);
-            const COORDINATE middle = object->Center_Coord();
-            const float x = Window_X((float)Coord_X(middle) / CELL_LEPTON_W), y = Window_Y((float)Coord_Y(middle) / CELL_LEPTON_H);
-            const float w = std::max(cell * object->Class->Width(), 2 * line) / 2, h = std::max(cell * object->Class->Height(), 2 * line) / 2;
-            Fill(x - w - line * 0.5f, y - h - line * 0.5f, x + w + line * 0.5f, y + h + line * 0.5f, 0xB0000000);
-            Fill(x - w, y - h, x + w, y + h, House_Color(object));
+            Add_Building(object, cell, line);
         }
     }
     const float dot = std::max(2.2f * line, cell);

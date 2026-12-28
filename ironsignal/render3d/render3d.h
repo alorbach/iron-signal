@@ -121,7 +121,8 @@ struct Bar
     uint32_t Color; // 0xAABBGGRR
 };
 
-// Corner of a triangle on the window. With U below zero it is filled, otherwise it cuts a letter out of the font sheet.
+// Corner of a triangle on the window. With U = -1 it is filled, from 0 on it cuts a letter out of the font sheet. Something with
+// a soft edge has its middle at U = -4, V = 0 and its edge at the distance 1 from there: round dots, and lines along U = -4.
 struct InkVertex
 {
     float X, Y, U, V;
@@ -185,12 +186,29 @@ struct Card
     bool IsEvil; // The Regime has a darker backdrop.
 };
 
-// The small map: a dot of colour for every cell, softened.
+// The kinds of land on the small map, the same numbers as in CHART_FRAGMENT. Trees come on top of another kind.
+enum ChartKind
+{
+    CHART_UNKNOWN,
+    CHART_GROUND,
+    CHART_WATER,
+    CHART_BEACH,
+    CHART_ROCK,
+    CHART_ROAD,
+    CHART_ROUGH,
+    CHART_ORE,
+    CHART_GEMS,
+    CHART_WALL,
+    CHART_PAVED,
+    CHART_TREES = 32
+};
+
+// The small map: a colour and a kind for every cell.
 struct Chart
 {
     Rect Target; // In window pixels. No width: hidden.
     Rect Source; // In cells.
-    std::vector<uint32_t> Pixels; // MAP_SIZE x MAP_SIZE, 0xAABBGGRR.
+    std::vector<uint32_t> Pixels; // MAP_SIZE x MAP_SIZE, 0xKKBBGGRR with a ChartKind.
     bool IsNew;                   // The pixels have changed.
 };
 
