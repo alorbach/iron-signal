@@ -20,6 +20,8 @@ export const CHANGES = [
         en: 'If you leave an online match and open a new game at once, you now stay in it when the old match is scored.' },
       { de: 'Die nächste Mission beginnt wieder bei den eigenen Truppen. Bisher zeigte das Bild nach einem Sieg oder einer Niederlage oft die Mitte der Karte.',
         en: 'The next mission starts at your own troops again. After a victory or a defeat, the view often showed the middle of the map instead.' },
+      { de: 'In Mission 7 der Eisenwacht und Mission 12 des Schwarzkerns greifen nach dem Alarm jetzt alle übrigen Wachen an. In Mission 12 der Eisenwacht tun das nach 17 Minuten die letzten Angreifer. Bisher blieben sie stehen.',
+        en: 'In mission 7 of the Eisenwacht and mission 12 of the Schwarzkern, all remaining guards now attack after the alarm. In mission 12 of the Eisenwacht, the last attackers do so after 17 minutes. Until now they stayed where they were.' },
       { de: 'Meldungen über Gerettete und Transporter erscheinen in der Kampagne jetzt auf Deutsch. Nach einem Neustart meldet das Spiel keinen versenkten Transporter mehr, den es nicht gab.',
         en: 'In the campaign, messages about rescued people and transports now appear in German too. After a restart, the game no longer reports a sunk transport that never existed.' },
     ],

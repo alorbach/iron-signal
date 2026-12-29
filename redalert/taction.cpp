@@ -678,7 +678,10 @@ bool TActionClass::operator()(HousesType house, ObjectClass* object, int id, CEL
     **	hunt mode.
     */
     case TACTION_ALL_HUNT:
-        HouseClass::As_Pointer(Data.House)->Do_All_To_Hunt();
+        // The own missions name no house, they mean the one of the trigger.
+        if (HouseClass const* hunter = HouseClass::As_Pointer(Data.House != HOUSE_NONE ? Data.House : house)) {
+            hunter->Do_All_To_Hunt();
+        }
         break;
 
     /*
