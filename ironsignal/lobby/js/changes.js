@@ -1,0 +1,83 @@
+// Part of Iron Signal. Licensed under the same terms as Vanilla Conquer (GPLv3 with additional terms).
+// What players notice in every version, the newest first. The game shows it (js/changelog.js), and web/notes.mjs makes the text of the
+// release on GitHub from it. Only data, so that both can read it.
+//
+// version: versionCode of build.gradle. date: the day of the release (YYYY-MM-DD). Without one the version is in the making and the game
+// does not show it yet. Every line stands in both languages, in the words of a player:
+//   balance   what changes a battle: prices, strengths, building times, rules, how the computer and the units act. With the old and the
+//             new value, if there is one. The reason and the way back stand in RULE_CHANGES.md.
+//   added     what is new or better
+//   fixed     what was broken
+export const KINDS = ['balance', 'added', 'fixed'];
+
+export const CHANGES = [
+  {
+    version: 49,
+    balance: [
+      { de: 'Einheiten, die sich gegenseitig den Weg versperren, machen nach einigen Sekunden Platz. Ist ein Ziel dauerhaft nicht erreichbar, endet der Befehl nach 45 Sekunden, und Sammler arbeiten weiter.',
+        en: 'Units that block each other make room after some seconds. When a goal stays out of reach, the order ends after 45 seconds, and harvesters go back to work.' },
+      { de: 'Der Computergegner baut sich im Gefecht den letzten Weg aus seiner Basis nicht mehr zu.',
+        en: 'In a skirmish the computer no longer closes the last way out of its own base with buildings.' },
+      { de: 'Raffinerie, großes Kraftwerk, Technikzentrum, Werkstatt, Bahnhof und einige Wohnhäuser versperren jetzt jedes Feld, auf dem sie stehen. Der Weg der Sammler zur Raffinerie bleibt frei.',
+        en: 'Refinery, advanced power plant, tech center, service depot, train station and some houses now block every cell they stand on. The way of the harvesters to the refinery stays open.' },
+    ],
+    added: [
+      { de: 'Die Karte lässt sich am rechten Rand etwas weiter schieben, damit kein Gelände mehr unter der Minimap verborgen bleibt.',
+        en: 'The view goes a little past the right edge of the map, so that no land stays hidden below the small map.' },
+      { de: 'Dieser Changelog, zu finden unten auf der Startseite.',
+        en: 'This changelog, at the bottom of the start page.' },
+    ],
+    fixed: [
+      { de: 'Fahrzeuge fahren nicht mehr durch Gebäude und überlappen sich nicht mehr.',
+        en: 'Vehicles no longer drive through buildings or overlap each other.' },
+    ],
+  },
+  {
+    version: 48,
+    date: '2026-12-28',
+    added: [
+      { de: 'Die Startknöpfe zeigen, wie weit die Spieldaten geladen sind.',
+        en: 'The start buttons show how much of the game data is loaded.' },
+    ],
+    fixed: [
+      { de: 'Bricht die Verbindung beim Laden im Browser ab, geht es an derselben Stelle weiter. Vorher konnte die Seite endlos warten.',
+        en: 'When the connection breaks while the browser loads the game, the download goes on where it was. Before, the page could wait forever.' },
+    ],
+  },
+  {
+    version: 47,
+    date: '2026-12-28',
+    added: [
+      { de: 'Mehrere Einheiten auf einmal bestellen: Jeder weitere Klick oder Tipp auf das Bild bestellt eine mehr, bis zu 20 je Fabrikart. Preise und Bauzeiten bleiben gleich.',
+        en: 'Order several units at once: every further click or tap on the picture orders one more, up to 20 for each kind of factory. Prices and building times stay the same.' },
+      { de: 'Aufgeräumte Tasten am Handy: Seltene Befehle liegen hinter den drei Punkten, und nur belegte Gruppen sind zu sehen.',
+        en: 'Tidier buttons on phones: rare orders are behind the three dots, and only groups in use are shown.' },
+      { de: 'Am Handy beginnt das Gefecht näher am Geschehen, und die Minimap ist kleiner, solange die Bauleiste offen ist.',
+        en: 'On phones a battle starts closer to the action, and the small map shrinks while the building list is open.' },
+      { de: 'Ist im Bild kein Bauplatz frei, springt die Ansicht am Handy zum nächsten. Hat das Baufahrzeug keinen Platz zum Aufbauen, sagt das Spiel es.',
+        en: 'When there is no free building ground in the picture, the view on phones moves to the next one. The game says so when the construction vehicle has no room to unfold.' },
+    ],
+    fixed: [
+      { de: 'Der Auswahlrahmen und "Alle im Bild" verraten keine Gegner mehr in unerforschtem Gebiet.',
+        en: 'The selection frame and "select all in view" no longer give away enemies in unexplored land.' },
+    ],
+  },
+  {
+    version: 46,
+    date: '2026-12-28',
+    added: [
+      { de: 'Schärfere Minimap mit weichen Küsten, runden Einheiten und Gebäuden in ihrer echten Form.',
+        en: 'A sharper small map with smooth coasts, round units and buildings in their real shape.' },
+    ],
+  },
+  {
+    version: 45,
+    date: '2026-12-28',
+    added: [
+      { de: 'Die erste öffentliche Version, im Browser und als Android-App: zwei Kampagnen mit je 14 Missionen, eine Einführung, Gefechte auf 23 Karten und Online-Partien mit Rangliste.',
+        en: 'The first public version, in the browser and as an Android app: two campaigns with 14 missions each, a training, skirmishes on 23 maps and online matches with a ranking.' },
+    ],
+  },
+];
+
+export const released = () => CHANGES.filter(change => change.date);

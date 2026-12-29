@@ -69,6 +69,6 @@ App and page have to be built from the same sources and the same data, otherwise
 
 ## Contributing
 
-Changes of the rules belong into [RULE_CHANGES.md](../RULE_CHANGES.md), with the reason and the way back. New texts of the program need a German
+What players notice belongs into the changelog, `ironsignal/lobby/js/changes.js`, in German and English. Changes of the rules also belong into [RULE_CHANGES.md](../RULE_CHANGES.md), with the reason and the way back. New texts of the program need a German
 line in `ironsignal/text/de.txt`, those of the lobby stand in both languages in `ironsignal/lobby/js/i18n.js`. A new library needs an entry in
 `ironsignal/lobby/legal.py` and in `ironsignal/lobby/credits.txt`.

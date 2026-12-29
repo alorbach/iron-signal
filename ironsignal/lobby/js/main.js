@@ -12,6 +12,7 @@ import { createSearch, chartTable, change } from './search.js';
 import { findApp } from './update.js';
 import { canRetry, dataText, startButton } from './waiting.js';
 import { readLegal, legalLink, legalLinks } from './legal.js';
+import { changelogLink } from './changelog.js';
 
 const app = document.getElementById('app');
 const HOUSE_COLORS = ['#e6bd45', '#5cb8e8', '#e04a3c', '#4fae4e', '#ee8a34', '#a9afb5', '#4a6fe0', '#a06a42'];
@@ -147,7 +148,7 @@ function showHome() {
   const load = h('div.load', { role: 'status' }, text, bar, again);
   const appText = h('span');
   const legal = h('div');
-  legalRead.then(() => legal.replaceWith(legalLinks()));
+  legalRead.then(() => legal.replaceWith(legalLinks(changelogLink())));
   const link = h('a.get-app', { onclick: loadApp }, icon('download'), appText);
   const update = () => {
     link.hidden = !offer;

@@ -13,6 +13,8 @@ const de = {
   newApp: 'Neue Version laden', newAppTitle: 'Neue Version verfügbar', newAppGo: 'Laden',
   newAppText: size => `Dein Browser lädt die Datei (${size} MB). Öffne sie danach und bestätige die Aktualisierung. Dein Kampagnenfortschritt bleibt erhalten.`,
   legal: { imprint: 'Impressum', privacy: 'Datenschutz', licences: 'Lizenzen' }, legalFailed: 'Die Seite ließ sich nicht laden.',
+  changelog: 'Changelog', versionNumber: n => `Version ${n}`, changeKinds: { balance: 'Balance und Regeln', added: 'Neu', fixed: 'Behoben' },
+  changesOriginal: 'Alle Abweichungen von den Regeln des Originals:', changesOriginalLink: 'Liste auf GitHub (englisch)',
   rating: ['Ab 12 Jahren.', 'Kriegsthematik, Gewalt gegen Fantasiegegner, Online-Chat.'], // Our own rating.
   options: 'Optionen', detail: 'Detailgrad', details: { 0: 'Leicht', 1: 'Mittel', 2: 'Hoch' },
   detailHint: 'Leicht läuft auf schwächeren Geräten flüssiger. Hoch zeigt mehr Rauch, Trümmer, Wetter und feinere Schatten.',
@@ -133,6 +135,8 @@ const en = {
   newApp: 'Get the new version', newAppTitle: 'New version available', newAppGo: 'Download',
   newAppText: size => `Your browser downloads the file (${size} MB). Then open it and confirm the update. Your campaign progress is kept.`,
   legal: { imprint: 'Legal notice', privacy: 'Privacy', licences: 'Licences' }, legalFailed: 'The page could not be loaded.',
+  changelog: 'Changelog', versionNumber: n => `Version ${n}`, changeKinds: { balance: 'Balance and rules', added: 'New', fixed: 'Fixed' },
+  changesOriginal: 'All differences from the rules of the original:', changesOriginalLink: 'list on GitHub',
   rating: ['Ages 12 and up.', 'War theme, violence against fantasy enemies, online chat.'],
   options: 'Options', detail: 'Detail', details: { 0: 'Low', 1: 'Medium', 2: 'High' },
   detailHint: 'Low runs better on weaker devices. High shows more smoke, debris and weather, and finer shadows.',

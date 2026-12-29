@@ -37,4 +37,4 @@ async function show(name) {
 
 // A link, so that it can also be opened on its own.
 export const legalLink = name => info.pages.includes(name) && h('a', { href: address(name), onclick: event => { event.preventDefault(); show(name); } }, t.legal[name]);
-export const legalLinks = () => h('footer.legal', {}, Object.keys(t.legal).map(legalLink));
+export const legalLinks = (...more) => h('footer.legal', {}, more, Object.keys(t.legal).map(legalLink));

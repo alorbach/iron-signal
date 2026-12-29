@@ -147,6 +147,7 @@ input::placeholder { color: #98948a; }
   .legal { left: calc(var(--left) - 6px); bottom: calc(max(10px, var(--bottom)) + 46px); }
   .home { padding-bottom: calc(var(--bottom) + 104px); }
 }
+@media (max-width: 349px) { .legal { font-size: .75rem; } .legal a { padding: 0 4px; } }
 @media (orientation: landscape) and (max-height: 520px) { /* Leaves the name free. */
   .home nav { grid-template-columns: 1fr 1fr; width: min(460px, 100%); }
   .notes { position: fixed; top: calc(var(--top) + 12px); right: calc(var(--right) + 12px); width: min(230px, 40vw); justify-items: end; text-align: right; margin: 0; }
@@ -306,6 +307,13 @@ dialog.small-sheet { width: min(400px, calc(100vw - 32px)); }
 .legal-text ul { padding-left: 1.2em; }
 .legal-text summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .legal-text summary span { color: var(--soft); }
+.changes h2 time { font-family: system-ui, -apple-system, Roboto, sans-serif; font-weight: 400; margin-left: .4em; }
+.changes section:first-child h2 { margin-top: 0; }
+.changes h3 { margin: .9em 0 .3em; font-size: 1rem; color: var(--soft); }
+.changes h3.balance { color: var(--signal); }
+.changes ul { list-style: disc; }
+.changes li + li { margin-top: .35em; }
+.changes > p { margin-top: 1.8em; }
 .legal-text pre { white-space: pre-wrap; font-size: .75rem; }
 .sheet-body { overflow: auto; overscroll-behavior: contain; padding: 16px 20px 20px; display: grid; gap: 16px; }
 .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px 16px; margin-top: 16px; }
