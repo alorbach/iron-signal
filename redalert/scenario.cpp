@@ -416,12 +416,13 @@ bool Start_Scenario(char* name, bool briefing)
             Show_Mouse();
         }
         if (Campaign_Is_Own()) {
+            Scene3D_Show(false); // Back from the wide view at the end of the last battle, or the middle of the map would be the start.
             Map.Center_Map(Cell_Coord(Scen.Waypoint[WAYPT_HOME]));
             GamePalette.Set();
         }
         if (!Quick_Start_Is_Unattended()) {
             Theme.Queue_Song(THEME_MAP);
-            Scene3D_Show(false); // A new battle.
+            Scene3D_Show(false);
             Restate_Mission(Scen.ScenarioName, TXT_OK, TXT_NONE);
             if (Training_Was_Skipped()) {
                 return (Start_Scenario(Scen.ScenarioName, briefing));

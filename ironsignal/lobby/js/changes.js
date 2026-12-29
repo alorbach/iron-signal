@@ -18,6 +18,8 @@ export const CHANGES = [
         en: 'Harvesters no longer cut the corner of the refinery they drive to.' },
       { de: 'Wer eine Online-Partie verlässt und gleich ein neues Spiel öffnet, bleibt darin, wenn die alte Partie gewertet wird.',
         en: 'If you leave an online match and open a new game at once, you now stay in it when the old match is scored.' },
+      { de: 'Die nächste Mission beginnt wieder bei den eigenen Truppen. Bisher zeigte das Bild nach einem Sieg oder einer Niederlage oft die Mitte der Karte.',
+        en: 'The next mission starts at your own troops again. After a victory or a defeat, the view often showed the middle of the map instead.' },
       { de: 'Meldungen über Gerettete und Transporter erscheinen in der Kampagne jetzt auf Deutsch. Nach einem Neustart meldet das Spiel keinen versenkten Transporter mehr, den es nicht gab.',
         en: 'In the campaign, messages about rescued people and transports now appear in German too. After a restart, the game no longer reports a sunk transport that never existed.' },
     ],
