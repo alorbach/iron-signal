@@ -54,7 +54,8 @@ final class Updater {
     private Runnable waiting;
     private String url;
     private long size;
-    private boolean isAsking;
+    /** The settings are to open, or are open: the answer is there when this app comes back from behind. */
+    private boolean isAsking, wasBehind;
 
     Updater(Activity activity, String files, Consumer<String> report) {
         this.activity = activity;
@@ -90,6 +91,7 @@ final class Updater {
         try {
             activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.getPackageName())));
             isAsking = true;
+            wasBehind = false;
         } catch (ActivityNotFoundException e) {
             report.accept(FAILED);
         }
@@ -109,6 +111,9 @@ final class Updater {
     void onResume() {
         isResumed = true;
         if (isAsking) {
+            if (!wasBehind) {
+                return;
+            }
             isAsking = false;
             if (activity.getPackageManager().canRequestPackageInstalls()) {
                 download();
@@ -124,6 +129,7 @@ final class Updater {
 
     void onPause() {
         isResumed = false;
+        wasBehind = true;
     }
 
     void close() {
