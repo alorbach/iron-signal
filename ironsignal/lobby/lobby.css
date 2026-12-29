@@ -161,8 +161,8 @@ input::placeholder { color: #98948a; }
   .legal a { padding: 0 4px; }
   .home .load { width: min(560px, 100%); min-height: 0; }
 }
-@media (orientation: landscape) and (max-width: 639px) {
-  .legal { left: calc(var(--left) + 46px); font-size: .6875rem; }
+@media (orientation: landscape) and (max-width: 719px) {
+  .legal { left: calc(var(--left) + 46px); font-size: min(.6875rem, 2.1vw); }
   .get-app, .get-app.newer { padding: 0 10px; font-size: .75rem; }
 }
 @media (orientation: portrait) and (max-height: 540px) {
