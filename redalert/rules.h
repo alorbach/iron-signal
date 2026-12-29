@@ -602,6 +602,16 @@ public:
     unsigned IsLastStand : 1;
 
     /*
+    **	Do units that block each other step aside and look for another way?
+    */
+    unsigned IsDissolveJams : 1;
+
+    /*
+    **	Does the computer leave a way out of its base between the buildings (only in games for several players)?
+    */
+    unsigned IsKeepWays : 1;
+
+    /*
     **	In a skirmish the computer places the middle of a building, not its left upper corner, at the spot it picked.
     */
     unsigned IsEvenPlacement : 1;

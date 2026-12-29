@@ -112,6 +112,7 @@ FootClass::FootClass(RTTIType rtti, int id, HousesType house)
     , IsScattering(false)
     , IsStriking(false)
     , IsMovingOntoBridge(false)
+    , Waited(0)
     , Speed(0)
     , SpeedBias(1)
     , XFormOffset(INVALID_FORMATION)
@@ -2576,6 +2577,10 @@ void FootClass::AI(void)
         }
     }
 
+    if (IsActive && Rule.IsDissolveJams && (Frame + ID) % TICKS_PER_SECOND == 0) {
+        Dissolve_Jam();
+    }
+
 // FootClass::Per_Cell_Process does this function already.
 #ifdef OBSOLETE
     if (IsActive) {
@@ -2585,6 +2590,89 @@ void FootClass::AI(void)
         }
     }
 #endif
+}
+
+// One step to a free cell beside, the order stays: the way to the destination is searched again from there. It avoids the
+// cell where the other one comes from and the one that it wants to get to.
+bool FootClass::Step_Aside(CELL from, CELL wanted)
+{
+    if (IsDriving || IsTethered || IsFiring || IsInLimbo || Strength <= 0 || MissionControl[Mission].IsParalyzed
+        || Mission == MISSION_UNLOAD || (What_Am_I() == RTTI_UNIT && ((UnitClass*)this)->IsDumping)) {
+        return (false);
+    }
+    CELL const here = Coord_Cell(Center_Coord());
+    FacingType const start = (FacingType)Random_Pick(0, (int)FACING_COUNT - 1);
+    for (int index = 0; index < FACING_COUNT; index++) {
+        FacingType const face = (FacingType)((start + index) % FACING_COUNT);
+        CELL const cell = Adjacent_Cell(here, face);
+        if (cell == from || cell == wanted || !Map.In_Radar(cell) || Can_Enter_Cell(cell, face) != MOVE_OK) {
+            continue;
+        }
+        if (Target_Legal(NavCom) && Mission != MISSION_GUARD && As_Cell(NavCom) != here) {
+            Path[0] = face;
+            Path[1] = FACING_NONE;
+        } else {
+            Assign_Mission(MISSION_MOVE);
+            Assign_Destination(::As_Target(cell));
+        }
+        return (true);
+    }
+    return (false);
+}
+
+// Called once a second. In the original two units that want to get past each other can wait for the other one for ever,
+// because each takes the other for one that will move on in a moment. Harvesters and whole columns stood behind them.
+void FootClass::Dissolve_Jam(void)
+{
+    if (!Target_Legal(NavCom) || IsDriving || IsRotating || PrimaryFacing.Is_Rotating() || IsFiring || IsTethered || IsInLimbo
+        || Strength <= 0 || What_Am_I() == RTTI_AIRCRAFT || MissionControl[Mission].IsParalyzed || Mission == MISSION_UNLOAD) {
+        Waited = 0;
+        return;
+    }
+    CELL const here = Coord_Cell(Center_Coord());
+    if (Waited < 63) {
+        Waited++;
+    }
+
+    // Arrived without noticing it.
+    if (As_Cell(NavCom) == here && !In_Radio_Contact() && Waited >= 2) {
+        Assign_Destination(TARGET_NONE);
+        Waited = 0;
+        return;
+    }
+
+    // Whoever stands in front goes aside, then this one looks for another way, then it goes aside itself.
+    if (Waited % 5 == 3) {
+        FacingType const face = Path[0] != FACING_NONE ? Path[0] : Dir_Facing(::Direction(Center_Coord(), As_Coord(NavCom)));
+        CELL const next = Adjacent_Cell(here, face);
+        if (Map.In_Radar(next)) {
+            for (ObjectClass* object = Map[next].Cell_Occupier(); object != NULL;) {
+                ObjectClass* const following = object->Next;
+                if (object != this && object->Is_Foot() && object->What_Am_I() != RTTI_AIRCRAFT && House->Is_Ally(object)) {
+                    ((FootClass*)object)->Step_Aside(here, Adjacent_Cell(next, face));
+                }
+                object = following;
+            }
+        }
+    } else if (Waited % 5 == 4) {
+        Path[0] = FACING_NONE;
+        PathThreshhold = MOVE_CLOAK;
+    } else if (Waited % 10 == 0) {
+        Step_Aside(-1, -1);
+    }
+
+    // It does not work out. Close to the destination that is good enough, otherwise the order ends so that the computer or
+    // the harvester thinks of something else.
+    if (Waited >= (Distance(NavCom) < Rule.CloseEnoughDistance ? 12 : 45)) {
+        Waited = 0;
+        if (Mission == MISSION_ENTER && In_Radio_Contact()) {
+            Transmit_Message(RADIO_OVER_OUT);
+        }
+        Assign_Destination(TARGET_NONE);
+        if (What_Am_I() == RTTI_UNIT && *(UnitClass*)this == UNIT_HARVESTER && Mission == MISSION_ENTER) {
+            Assign_Mission(MISSION_HARVEST);
+        }
+    }
 }
 
 /***********************************************************************************************

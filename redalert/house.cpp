@@ -8242,6 +8242,73 @@ void HouseClass::Update_Spied_Power_Plants(void)
     }
 }
 
+// Would a building at this place lock somebody in? What comes out of a factory or a refinery and every unit beside the
+// place needs a way to at least this many cells. A gap where nobody ever stands may close.
+static bool Is_Way_Open(BuildingTypeClass const* type, CELL place, HousesType owner)
+{
+    int const ENOUGH = 150;
+    static unsigned short seen[MAP_CELL_TOTAL]; // The number of the search that came here last.
+    static unsigned short search = 0;
+    if (search > 60000) {
+        memset(seen, 0, sizeof(seen));
+        search = 0;
+    }
+    int const width = type->Width(), height = type->Height();
+    CELL closed[32];
+    int count = 0;
+    for (short const* list = type->Occupy_List(); *list != REFRESH_EOL && count < ARRAY_SIZE(closed); list++) {
+        closed[count++] = place + *list;
+    }
+    int const first = search + 1; // Searches before this one belong to another place.
+    for (int y = -1; y <= height; y++) {
+        for (int x = -1; x <= width; x++) {
+            CELL queue[ENOUGH + 8];
+            int filled = 0;
+            bool is_needed = false;
+            search++;
+            for (int next = -1; next < filled && filled < ENOUGH; next++) {
+                CELL const from = next < 0 ? place : queue[next];
+                for (int face = 0; face < (next < 0 ? 1 : (int)FACING_COUNT); face++) {
+                    CELL const cell = next < 0 ? place + y * MAP_CELL_W + x : Adjacent_Cell(from, (FacingType)face);
+                    if ((unsigned)cell >= MAP_CELL_TOTAL || !Map.In_Radar(cell) || seen[cell] == search) {
+                        continue;
+                    }
+                    if (next < 0 && seen[cell] >= first) {
+                        continue; // An earlier search of this place has judged it.
+                    }
+                    seen[cell] = search;
+                    CellClass const& land = Map[cell];
+                    bool is_open = Ground[land.Land_Type()].Cost[SPEED_TRACK] != 0 && land.Cell_Building() == NULL && land.Cell_Terrain() == NULL;
+                    for (int index = 0; index < count && is_open; index++) {
+                        is_open = closed[index] != cell;
+                    }
+                    if (!is_open) {
+                        continue;
+                    }
+                    queue[filled++] = cell;
+                    if (land.Cell_Unit() != NULL || land.Cell_Infantry() != NULL) {
+                        is_needed = true;
+                    }
+                    // Units leave to the south.
+                    CELL const north = cell - MAP_CELL_W;
+                    for (int index = 0; index < count; index++) {
+                        is_needed |= closed[index] == north && (type->ToBuild != RTTI_NONE || type->Type == STRUCT_REFINERY);
+                    }
+                    BuildingClass const* const building = (unsigned)north < MAP_CELL_TOTAL ? Map[north].Cell_Building() : NULL;
+                    if (building != NULL && building->House->Class->House == owner
+                        && (building->Class->ToBuild == RTTI_UNITTYPE || building->Class->ToBuild == RTTI_INFANTRYTYPE || *building == STRUCT_REFINERY)) {
+                        is_needed = true;
+                    }
+                }
+            }
+            if (is_needed && filled < ENOUGH) {
+                return (false);
+            }
+        }
+    }
+    return (true);
+}
+
 /***********************************************************************************************
  * HouseClass::Find_Cell_In_Zone -- Finds a legal placement cell within the zone.              *
  *                                                                                             *
@@ -8268,6 +8335,8 @@ CELL HouseClass::Find_Cell_In_Zone(TechnoClass const* techno, ZoneType zone) con
 
     int bestval = -1;
     int bestcell = 0;
+    int narrowval = -1; // The best place of those that lock somebody in, if there is no other.
+    int narrowcell = 0;
     TechnoTypeClass const* ttype = techno->Techno_Type_Class();
 
     /*
@@ -8304,8 +8373,14 @@ CELL HouseClass::Find_Cell_In_Zone(TechnoClass const* techno, ZoneType zone) con
             if (ok) {
                 int dist = Distance(Coord_Add(Cell_Coord(cell), middle), Cell_Coord(trycell));
                 if (bestval == -1 || dist < bestval) {
-                    bestval = dist;
-                    bestcell = cell;
+                    if (list == NULL || !Rule.IsKeepWays || Session.Type == GAME_NORMAL
+                        || Is_Way_Open((BuildingTypeClass const*)ttype, cell, Class->House)) {
+                        bestval = dist;
+                        bestcell = cell;
+                    } else if (narrowval == -1 || dist < narrowval) {
+                        narrowval = dist;
+                        narrowcell = cell;
+                    }
                 }
             }
         }
@@ -8314,7 +8389,7 @@ CELL HouseClass::Find_Cell_In_Zone(TechnoClass const* techno, ZoneType zone) con
     /*
     **	Return the best location to move to.
     */
-    return (bestcell);
+    return (bestval != -1 ? bestcell : narrowcell);
 }
 
 /***********************************************************************************************

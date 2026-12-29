@@ -88,16 +88,9 @@ static short const ExitWeap[] =
     {XYCELL(1, 2), XYCELL(-1, 3), XYCELL(0, 3), XYCELL(1, 3), XYCELL(-2, 3), XYCELL(2, 3), REFRESH_EOL};
 
 static short const ComList[] = {0, 1, MCW, MCW + 1, REFRESH_EOL};
-static short const List000111111[] =
-    {(MCW * 1), (MCW * 1) + 1, (MCW * 1) + 2, (MCW * 2), (MCW * 2) + 1, (MCW * 2) + 2, REFRESH_EOL};
 static short const List0010[] = {MCW, REFRESH_EOL};
-static short const List0011[] = {(MCW * 1), (MCW * 1) + 1, REFRESH_EOL};
-static short const List010111100[] = {1, (MCW * 1), (MCW * 1) + 1, (MCW * 1) + 2, (MCW * 2), REFRESH_EOL};
-static short const List0111[] = {1, (MCW * 1), (MCW * 1) + 1, REFRESH_EOL};
 static short const List1000[] = {0, REFRESH_EOL};
-static short const List101000011[] = {0, 2, (MCW * 2) + 1, (MCW * 2) + 2, REFRESH_EOL};
 static short const List1100[] = {0, 1, REFRESH_EOL};
-static short const List1101[] = {0, 1, (MCW * 1) + 1, REFRESH_EOL};
 static short const List11[] = {0, 1, REFRESH_EOL};
 static short const List12[] = {MCW, REFRESH_EOL};
 static short const List1[] = {0, REFRESH_EOL};
@@ -108,9 +101,7 @@ static short const List22_1100[] = {0, 1, REFRESH_EOL};
 static short const List2[] = {0, 1, MCW + 1, MCW, REFRESH_EOL};
 static short const List32[] = {0, 1, 2, MCW, MCW + 1, MCW + 2, REFRESH_EOL};
 // static short const List42[] = {0, 1, 2, 3, MCW, MCW+1, MCW+2, MCW+3, REFRESH_EOL};
-static short const ListFix[] = {1, MCW, MCW + 1, MCW + 2, MCW + MCW + 1, REFRESH_EOL};
 static short const ListWeap[] = {0, 1, 2, (MCW * 1), (MCW * 1) + 1, (MCW * 1) + 2, REFRESH_EOL};
-static short const ListWestwood[] = {1, 2, 3, MCW + 1, MCW + 2, MCW + 3, REFRESH_EOL};
 static short const OListSAM[] = {-MCW, -(MCW - 1), REFRESH_EOL};
 #ifdef FATSHIP
 static short const ListSPen[] = {0, 1, 2, MCW, MCW + 1, MCW + 2, MCW + MCW, MCW + MCW + 1, MCW + MCW + 2, REFRESH_EOL};
@@ -125,7 +116,14 @@ static short const StoreList[] = {0, REFRESH_EOL};
 static short const ListFactory[] =
     {0, 1, 2, (MCW * 1), (MCW * 1) + 1, (MCW * 1) + 2, (MCW * 2), (MCW * 2) + 1, (MCW * 2) + 2, REFRESH_EOL};
 
-static short const OListFix[] = {0, 2, MCW + MCW, MCW + MCW + 2, REFRESH_EOL};
+// In the original one could drive through what is drawn in the back of these buildings: the pictures only hid the unit. The
+// models are solid, so every cell where something stands is closed. The own test footprints.py compares both.
+static short const ListRefinery[] = {0, 1, 2, MCW, MCW + 1, MCW + 2, MCW * 2, REFRESH_EOL}; // The way to the dock stays open.
+static short const List000000011[] = {MCW * 2 + 1, MCW * 2 + 2, REFRESH_EOL};
+static short const ListRepair[] = {0, 1, 2, MCW, MCW + 1, MCW + 2, MCW * 2 + 1, REFRESH_EOL};
+static short const List000000101[] = {MCW * 2, MCW * 2 + 2, REFRESH_EOL};
+static short const ListStation[] = {0, 1, 2, 3, MCW, MCW + 1, MCW + 2, MCW + 3, REFRESH_EOL};
+
 static short const OListWeap[] = {REFRESH_EOL};
 static short const OComList[] = {1, REFRESH_EOL};
 static short const OList12[] = {0, REFRESH_EOL};
@@ -749,8 +747,8 @@ static BuildingTypeClass const
                   DIR_N,                       // Starting idle frame to match construction.
                   BSIZE_33,                    // SIZE:			Building size.
                   NULL,                        // Preferred exit cell list.
-                  (short const*)List010111100, // OCCUPYLIST:	List of active foundation squares.
-                  (short const*)List101000011  // OVERLAPLIST:List of overlap cell offset.
+                  (short const*)ListRefinery, // OCCUPYLIST:	List of active foundation squares.
+                  (short const*)List000000011  // OVERLAPLIST:List of overlap cell offset.
     );
 
 static BuildingTypeClass const ClassStorage(STRUCT_STORAGE,
@@ -1014,7 +1012,7 @@ static BuildingTypeClass const
                        DIR_N,                       // Starting idle frame to match construction.
                        BSIZE_33,                    // SIZE:			Building size.
                        NULL,                        // Preferred exit cell list.
-                       (short const*)List000111111, // OCCUPYLIST:	List of active foundation squares.
+                       (short const*)ListFactory, // OCCUPYLIST:	List of active foundation squares.
                        (short const*)OListTmpl      // OVERLAPLIST:List of overlap cell offset.
     );
 
@@ -1044,7 +1042,7 @@ static BuildingTypeClass const
                     DIR_N,                       // Starting idle frame to match construction.
                     BSIZE_33,                    // SIZE:			Building size.
                     NULL,                        // Preferred exit cell list.
-                    (short const*)List000111111, // OCCUPYLIST:	List of active foundation squares.
+                    (short const*)ListFactory, // OCCUPYLIST:	List of active foundation squares.
                     (short const*)OListTmpl      // OVERLAPLIST:List of overlap cell offset.
     );
 
@@ -1310,8 +1308,8 @@ static BuildingTypeClass const ClassRepair(STRUCT_REPAIR,
                                            DIR_N,           // Starting idle frame to match construction.
                                            BSIZE_33,        // SIZE:			Building size.
                                            NULL,            // Preferred exit cell list.
-                                           (short const*)ListFix, // OCCUPYLIST:	List of active foundation squares.
-                                           (short const*)OListFix // OVERLAPLIST:List of overlap cell offset.
+                                           (short const*)ListRepair, // OCCUPYLIST:	List of active foundation squares.
+                                           (short const*)List000000101 // OVERLAPLIST:List of overlap cell offset.
 );
 
 static BuildingTypeClass const ClassV01(STRUCT_V01,
@@ -1339,7 +1337,7 @@ static BuildingTypeClass const ClassV01(STRUCT_V01,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_22,        // SIZE: Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)List0011, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)List22, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)List1100  // OVERLAPLIST:List of overlap cell offset.
 );
 
@@ -1368,7 +1366,7 @@ static BuildingTypeClass const ClassV02(STRUCT_V02,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_22,        // SIZE:			Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)List0011, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)List22, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)List1100  // OVERLAPLIST:List of overlap cell offset.
 );
 
@@ -1397,7 +1395,7 @@ static BuildingTypeClass const ClassV03(STRUCT_V03,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_22,        // SIZE:			Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)List0111, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)List22, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)List1000  // OVERLAPLIST:List of overlap cell offset.
 );
 
@@ -1426,7 +1424,7 @@ static BuildingTypeClass const ClassV04(STRUCT_V04,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_22,        // SIZE:			Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)List0011, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)List22, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)List1100  // OVERLAPLIST:List of overlap cell offset.
 );
 
@@ -1890,7 +1888,7 @@ static BuildingTypeClass const ClassV20(STRUCT_V20,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_22,        // SIZE:			Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)List0011, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)List22, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)List1100  // OVERLAPLIST:List of overlap cell offset.
 );
 
@@ -1919,7 +1917,7 @@ static BuildingTypeClass const ClassV21(STRUCT_V21,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_22,        // SIZE:			Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)List1101, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)List22, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)List0010  // OVERLAPLIST:List of overlap cell offset.
 );
 
@@ -2006,7 +2004,7 @@ static BuildingTypeClass const ClassV24(STRUCT_V24,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_22,        // SIZE:			Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)List0011, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)List22, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)List1100  // OVERLAPLIST:List of overlap cell offset.
 );
 
@@ -2035,7 +2033,7 @@ static BuildingTypeClass const ClassV25(STRUCT_V25,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_22,        // SIZE:			Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)List0111, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)List22, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)List1000  // OVERLAPLIST:List of overlap cell offset.
 );
 
@@ -2382,7 +2380,7 @@ static BuildingTypeClass const ClassV37(STRUCT_V37,
                                         DIR_N,           // Starting idle frame to match construction.
                                         BSIZE_42,        // SIZE:			Building size.
                                         NULL,            // Preferred exit cell list.
-                                        (short const*)ListWestwood, // OCCUPYLIST:	List of active foundation squares.
+                                        (short const*)ListStation, // OCCUPYLIST:	List of active foundation squares.
                                         (short const*)OListWestwood // OVERLAPLIST:List of overlap cell offset.
 );
 static BuildingTypeClass const ClassMission(STRUCT_MISSION,

@@ -193,6 +193,8 @@ RulesClass::RulesClass(void)
     , IsRandomStarts(false)
     , IsStrikeForce(true)
     , IsLastStand(true)
+    , IsDissolveJams(true)
+    , IsKeepWays(true)
     , IsEvenPlacement(true)
     , IsScatter(false)
     , IsChronoKill(true)
@@ -729,6 +731,8 @@ bool RulesClass::AI(CCINIClass& ini)
     if (ini.Is_Present(AI)) {
         IsStrikeForce = ini.Get_Bool(AI, "StrikeForce", IsStrikeForce);
         IsLastStand = ini.Get_Bool(AI, "LastStand", IsLastStand);
+        IsDissolveJams = ini.Get_Bool(AI, "DissolveJams", IsDissolveJams);
+        IsKeepWays = ini.Get_Bool(AI, "KeepWays", IsKeepWays);
         IsEvenPlacement = ini.Get_Bool(AI, "EvenPlacement", IsEvenPlacement);
         AttackInterval = ini.Get_Fixed(AI, "AttackInterval", AttackInterval);
         AttackDelay = ini.Get_Fixed(AI, "AttackDelay", AttackDelay);

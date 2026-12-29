@@ -16,8 +16,14 @@ RULES.INI; the game refuses to start otherwise.
 | In a skirmish the computer places the middle of a building at the spot it picked. | The original places the left upper corner there, so every base grows to the right and downwards and one starting place gets nearer to its ore than the other. | `EvenPlacement=no` in `[AI]` of RULES.INI |
 | Schwarzkern (country USSR) pays the full price in skirmishes and network games. | In the original its country builds 10 percent cheaper; Eisenwacht (country Greece) has no advantage of its own. Between computers Eisenwacht won 43 and Schwarzkern 69 battles with it, 63 and 52 without it (144 battles each on three maps). The campaign never had it. | `Cost=.9` in `[USSR]` of RULES.INI |
 | The rocket soldier (E3) costs 200 instead of 300. | He was worth the least of all soldiers, and it makes up for the medium tank, which fired twice as fast as in the original until then. Between computers Eisenwacht won 52 and Schwarzkern 48 of 143 battles on three maps. | `Cost=300` in `[E3]` of RULES.INI |
+| Units that block each other's way for some seconds make room: one steps aside or looks for another way. An order whose goal stays out of reach ends after 45 seconds (12 seconds right beside the goal), and harvesters go back to work. | In the original they may stand face to face for the rest of the game. In 48 battles between computers units stood still on their way for more than 20 seconds 309 times before and 7 times now, never longer than 28 seconds. | `DissolveJams=no` in `[AI]` of RULES.INI |
+| In skirmishes and network games the computer does not place a building where it would close the last way out of its base. | In the original it walls its own factories and units in. | `KeepWays=no` in `[AI]` of RULES.INI |
+| Refinery, advanced power plant, tech center, service depot, train station and some civilian houses close every cell on which their model stands. The way of the harvester to its dock stays open. | In the original some of these cells were open, so vehicles drove through walls and tanks. | none, the cells are listed in `redalert/bdata.cpp` |
 | In a network game the iron curtain and the chronosphere work on the unit that the order names. | The original asks for the unit below the mouse, which is a different one for every player and separates their games. | none |
 | No unit is faster in a formation than on its own. | The speed comes with the order, so a changed game could send tanks across the map at any speed. | none |
+
+Only the picture: vehicles that would overlap are drawn up to a quarter of a cell apart, and wrecks sink into the ground
+under vehicles that drive over them. The rules know nothing of it.
 
 ## Things on the maps
 

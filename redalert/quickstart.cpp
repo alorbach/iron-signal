@@ -629,6 +629,81 @@ static void Try_Features(void)
     }
 }
 
+// IRONSIGNAL_MOVES=5 writes every five steps where everything that drives or walks is, for tests/movement.py: kind and
+// number, type, house, position in leptons, facing, destination cell, whether it is moving, order, whether it has a target.
+static void Print_Moves(void)
+{
+    static int const every = std::max(1, atoi(getenv("IRONSIGNAL_MOVES")));
+    if (Frame % every != 0) {
+        return;
+    }
+    for (int index = 0; index < Logic.Count(); index++) {
+        ObjectClass* const object = Logic[index];
+        if (!object->Is_Foot() || object->What_Am_I() == RTTI_AIRCRAFT || object->IsInLimbo || object->Strength <= 0) {
+            continue;
+        }
+        FootClass* const foot = (FootClass*)object;
+        printf("M %d %d:%d %s %d %d,%d %d %d %d%d%d%d %s\n", (int)Frame, (int)foot->What_Am_I(), foot->ID, foot->Class_Of().IniName,
+               (int)foot->Owner(), Coord_X(foot->Center_Coord()), Coord_Y(foot->Center_Coord()), (int)foot->PrimaryFacing.Current(),
+               Target_Legal(foot->NavCom) ? (int)As_Cell(foot->NavCom) : -1, (int)foot->IsDriving, (int)foot->IsRotating,
+               (int)Target_Legal(foot->TarCom), (int)foot->IsTethered, MissionClass::Mission_Name(foot->Get_Mission()));
+    }
+    if (Frame % (every * 20) == 0) {
+        for (int index = 0; index < Buildings.Count(); index++) {
+            BuildingClass const* const building = Buildings.Ptr(index);
+            if (!building->IsInLimbo && building->Strength > 0) {
+                printf("B %d %d %s %d %d,%d\n", (int)Frame, building->ID, building->Class->IniName, (int)building->House->ActLike,
+                       Coord_XCell(building->Coord), Coord_YCell(building->Coord));
+            }
+        }
+    }
+}
+
+// IRONSIGNAL_MARCH=9000: from that step on the computers rest, all are friends and every unit follows orders like those of
+// a person: groups of up to eight are sent to a free place beside some building, once a minute. The bases are in the way.
+static void March(void)
+{
+    int const start = atoi(getenv("IRONSIGNAL_MARCH"));
+    if (Frame < start) {
+        return;
+    }
+    if (Frame == start) {
+        for (int index = 0; index < Houses.Count(); index++) {
+            HouseClass* const house = Houses.Ptr(index);
+            house->IsHuman = true;
+            house->IsBaseBuilding = false;
+            for (int other = 0; other < Houses.Count(); other++) {
+                house->Make_Ally(Houses.Ptr(other)->Class->House);
+            }
+        }
+        while (Teams.Count() > 0) {
+            delete Teams.Ptr(0);
+        }
+        Rule.IsLastStand = false;
+    }
+    if ((Frame - start) % TICKS_PER_MINUTE != 0 || Buildings.Count() == 0) {
+        return;
+    }
+    int members = 0;
+    CELL goal = 0;
+    for (int index = 0; index < Logic.Count(); index++) {
+        FootClass* const foot = Logic[index]->Is_Foot() ? (FootClass*)Logic[index] : NULL;
+        if (foot == NULL || foot->IsInLimbo || foot->Strength <= 0 || (foot->What_Am_I() != RTTI_UNIT && foot->What_Am_I() != RTTI_INFANTRY)
+            || (foot->What_Am_I() == RTTI_UNIT && *(UnitClass*)foot == UNIT_HARVESTER)) {
+            continue;
+        }
+        TechnoTypeClass const* const type = foot->Techno_Type_Class();
+        if (members++ % 8 == 0 || goal == 0) {
+            CELL const beside = Coord_Cell(Buildings.Ptr(Random_Pick(0, Buildings.Count() - 1))->Center_Coord());
+            goal = Map.Nearby_Location(beside, type->Speed, Map[foot->Center_Coord()].Zones[type->MZone], type->MZone);
+        }
+        foot->Assign_Target(TARGET_NONE);
+        foot->Assign_Mission(MISSION_MOVE);
+        foot->Assign_Destination(::As_Target(goal));
+        printf("O %d %d:%d %d\n", (int)Frame, (int)foot->What_Am_I(), foot->ID, (int)goal);
+    }
+}
+
 void Quick_Start_Report(void)
 {
     if (QuickReport && QuickStartWatch && Session.Type == GAME_NORMAL && getenv("IRONSIGNAL_HUNT") != NULL) {
@@ -787,6 +862,12 @@ void Quick_Start_Report(void)
     }
     if (QuickReport && QuickStartWatch && getenv("IRONSIGNAL_FEATURES") != NULL) {
         Try_Features();
+    }
+    if (QuickReport && QuickStartWatch && getenv("IRONSIGNAL_MARCH") != NULL) {
+        March();
+    }
+    if (QuickReport && QuickStartWatch && getenv("IRONSIGNAL_MOVES") != NULL) {
+        Print_Moves();
     }
     if (QuickReport && QuickStartWatch && getenv("IRONSIGNAL_DOOM") != NULL && Frame > 900 && Frame % 40 == 0) {
         // Destroys one thing after the other at normal speed, only for looking at it.

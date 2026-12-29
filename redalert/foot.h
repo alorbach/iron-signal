@@ -158,6 +158,12 @@ public:
     unsigned IsMovingOntoBridge : 1;
 
     /*
+    **	How long this object has wanted to go somewhere without getting on, in seconds. It uses bits that were free, so
+    **	the size of the class and with it the saved games stay as they are.
+    */
+    unsigned Waited : 6;
+
+    /*
     **	This is the "throttle setting" of the unit. It is a fractional value with 0 = stop
     **	and 255 = full speed.
     */
@@ -283,6 +289,8 @@ public:
     virtual bool Can_Demolish(void) const;
     bool Is_Recruitable(HouseClass const* house = NULL) const;
     bool Is_On_Priority_Mission(void) const;
+    bool Step_Aside(CELL from, CELL wanted);
+    void Dissolve_Jam(void);
 
     /*
     **	Coordinate inquiry functions. These are used for both display and

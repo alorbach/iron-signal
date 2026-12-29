@@ -408,6 +408,7 @@ struct Wreck
     void const* Building; // Stands until the game takes it away, then it comes down. NULL for a vehicle.
     float X, Y, Size;
     int Born;
+    int Pressed; // Since when somebody drives over it, or -1.
 };
 std::deque<Wreck> Wrecks;
 struct Boom
@@ -444,7 +445,7 @@ void Remember_Boom(AnimClass const* anim, float const* at, float size)
 
 void Add_Remains()
 {
-    const int STAND = 5 * TICKS_PER_SECOND, SINK = 2 * TICKS_PER_SECOND, FALL = TICKS_PER_SECOND * 5 / 4, DUST = 4 * TICKS_PER_SECOND;
+    const int STAND = 5 * TICKS_PER_SECOND, SINK = 2 * TICKS_PER_SECOND, FALL = TICKS_PER_SECOND * 5 / 4, DUST = 4 * TICKS_PER_SECOND, PRESS = TICKS_PER_SECOND * 2 / 3;
     const float SMOKE = 5.0f;
     if ((int)Frame < RemainFrame) { // Another game
         Wrecks.clear();
@@ -479,12 +480,12 @@ void Add_Remains()
                 continue;
             }
         }
-        const float age = Frame + Between - w.Born;
-        if (age >= (w.Building != NULL ? DUST : STAND + SINK)) {
+        const float age = Frame + Between - w.Born, pressed = w.Pressed < 0 ? 0.0f : (Frame + Between - w.Pressed) / PRESS;
+        if (pressed >= 1.0f || age >= (w.Building != NULL ? DUST : STAND + SINK)) {
             Wrecks.erase(Wrecks.begin() + i);
             continue;
         }
-        const float down = w.Building != NULL ? std::min(1.0f, age / FALL) : std::max(0.0f, (age - STAND) / SINK);
+        const float down = w.Building != NULL ? std::min(1.0f, age / FALL) : std::max(pressed, (age - STAND) / SINK);
         for (size_t k = 0; k < w.Objects.size() && down < 1.0f; k++) {
             Render3D::Object object = w.Objects[k];
             if (w.Building != NULL) {
@@ -538,6 +539,206 @@ void Update_Weather(float seconds)
     wet += Bound((rain > 0.1f ? 1.0f : 0.0f) - wet, -seconds / 60.0f, seconds * rain / 15.0f);
     TheScene.Rain = Scene3D_Used_Detail() == DETAIL_LOW ? 0.0f : rain;
     TheScene.Wet = Scene3D_Used_Detail() == DETAIL_LOW || Scen.Theater == THEATER_SNOW ? 0.0f : wet;
+}
+
+// The game knows only cells: a tank that stands across its cell, or a harvester that is longer than one, reaches into the next.
+// The pictures make room for each other, up to a quarter of a cell. The game itself knows nothing of it, so it stays the same
+// for all players.
+struct Room
+{
+    float X, Y;
+    int Seen;
+};
+std::unordered_map<const void*, Room> Rooms;
+
+struct Footing
+{
+    UnitClass const* Unit;
+    float X, Y, DirX, DirY, Long, Wide; // Middle, direction of the bow, half of length and width.
+    float OffX, OffY;
+};
+
+float Unit_Scale(UnitType type)
+{
+    return type == UNIT_HTANK ? 0.90f : type == UNIT_HARVESTER || type == UNIT_MCV ? 0.92f : 1.0f;
+}
+
+Footing Footing_Of(UnitClass const* unit, float const* at)
+{
+    // Sizes of the models (vehicles.py, regime_units.py): half of the width, bow, stern.
+    float wide = 9.5f, bow = 12.5f, stern = 13.0f;
+    switch (unit->Class->Type) {
+    case UNIT_HTANK:
+        wide = 15.5f, bow = 17.2f, stern = 18.0f;
+        break;
+    case UNIT_MTANK:
+        wide = 12.0f, bow = 14.0f, stern = 14.8f;
+        break;
+    case UNIT_MTANK2:
+        wide = 10.5f, bow = 13.0f, stern = 13.5f;
+        break;
+    case UNIT_MCV:
+        wide = 13.0f, bow = 20.5f, stern = 20.7f;
+        break;
+    case UNIT_HARVESTER:
+        wide = 11.3f, bow = 23.0f, stern = 17.5f;
+        break;
+    case UNIT_V2_LAUNCHER:
+        wide = 9.9f, bow = 15.6f, stern = 16.2f;
+        break;
+    case UNIT_JEEP:
+        wide = 7.7f, bow = 11.0f, stern = 11.6f;
+        break;
+    default:
+        break;
+    }
+    const float scale = Unit_Scale(unit->Class->Type);
+    Footing out;
+    out.Unit = unit;
+    out.DirX = -sinf(at[3]);
+    out.DirY = -cosf(at[3]);
+    const float middle = (bow - stern) / 2 * scale;
+    out.X = at[0] + out.DirX * middle;
+    out.Y = at[1] + out.DirY * middle;
+    out.Long = (bow + stern) / 2 * scale - 0.7f;
+    out.Wide = wide * scale - 0.7f;
+    out.OffX = out.OffY = 0;
+    return out;
+}
+
+// How deep two of them overlap, and the direction from the first to the second one.
+float Overlap(Footing const& a, Footing const& b, float& x, float& y)
+{
+    const float dx = b.X + b.OffX - a.X - a.OffX, dy = b.Y + b.OffY - a.Y - a.OffY;
+    const float axes[4][2] = {{a.DirX, a.DirY}, {-a.DirY, a.DirX}, {b.DirX, b.DirY}, {-b.DirY, b.DirX}};
+    float best = 1000.0f;
+    for (int i = 0; i < 4; i++) {
+        const float u = axes[i][0], v = axes[i][1], away = dx * u + dy * v;
+        const float reach = a.Long * fabsf(a.DirX * u + a.DirY * v) + a.Wide * fabsf(a.DirX * v - a.DirY * u)
+                            + b.Long * fabsf(b.DirX * u + b.DirY * v) + b.Wide * fabsf(b.DirX * v - b.DirY * u);
+        const float depth = reach - fabsf(away);
+        if (depth <= 0) {
+            return 0;
+        }
+        if (depth < best) {
+            best = depth;
+            x = away >= 0 ? u : -u;
+            y = away >= 0 ? v : -v;
+        }
+    }
+    return best;
+}
+
+void Push(Footing& who, float x, float y)
+{
+    const float MOST = 6.0f;
+    who.OffX += x;
+    who.OffY += y;
+    const float length = sqrtf(who.OffX * who.OffX + who.OffY * who.OffY);
+    if (length > MOST) {
+        who.OffX *= MOST / length;
+        who.OffY *= MOST / length;
+    }
+}
+
+// Does something solid fill this cell, that a vehicle beside it must not touch?
+bool Is_Solid(CELL cell, UnitClass const* unit)
+{
+    CellClass const& land = Map[cell];
+    BuildingClass const* building = land.Cell_Building();
+    if (building != NULL) {
+        return !building->Class->IsWall && *building != STRUCT_REPAIR && *building != STRUCT_AVMINE && *building != STRUCT_APMINE
+               && building != unit->Contact_With_Whom();
+    }
+    return Scen.Look == LOOK_CITY && land.Land_Type() == LAND_ROCK;
+}
+
+void Make_Room(float seconds)
+{
+    static std::vector<Footing> all;
+    all.clear();
+    for (int index = 0; index < Units.Count(); index++) {
+        UnitClass* unit = Units.Ptr(index);
+        if (!unit->IsInLimbo && Can_See(unit->Center_Coord()) && Solidity(unit) > 0) { // Nobody gives a hidden one away.
+            float at[5];
+            Position(unit, at);
+            at[3] = Angle_Of(unit->PrimaryFacing);
+            at[4] = Angle_Of(unit->SecondaryFacing);
+            Follow(unit, at, true);
+            all.push_back(Footing_Of(unit, at));
+        }
+    }
+    static std::vector<std::pair<int, int> > near_ones;
+    near_ones.clear();
+    for (size_t i = 0; i < all.size(); i++) {
+        for (size_t k = 0; k < i; k++) {
+            if (fabsf(all[i].X - all[k].X) < 50.0f && fabsf(all[i].Y - all[k].Y) < 50.0f) {
+                near_ones.push_back(std::make_pair((int)i, (int)k));
+            }
+        }
+    }
+    for (int round = 0; round < 4; round++) {
+        float x = 0, y = 0;
+        for (size_t i = 0; i < near_ones.size(); i++) {
+            Footing &a = all[near_ones[i].first], &b = all[near_ones[i].second];
+            const float depth = Overlap(a, b, x, y);
+            if (depth > 0) {
+                Push(a, -x * depth / 2, -y * depth / 2);
+                Push(b, x * depth / 2, y * depth / 2);
+            }
+        }
+        for (size_t i = 0; i < all.size(); i++) {
+            Footing& one = all[i];
+            CELL const here = Coord_Cell(one.Unit->Center_Coord());
+            if (one.Unit->IsTethered || Is_Solid(here, one.Unit)) {
+                continue; // On its way out of a factory or into a dock.
+            }
+            for (int face = 0; face < FACING_COUNT; face++) {
+                CELL const cell = Adjacent_Cell(here, (FacingType)face);
+                if (Map.In_Radar(cell) && Is_Solid(cell, one.Unit)) {
+                    const float HALF = CELL_SIZE / 2;
+                    Footing block = {NULL, Cell_X(cell) * CELL_SIZE + HALF, Cell_Y(cell) * CELL_SIZE + HALF, 1, 0, HALF - 1.2f, HALF - 1.2f, 0, 0};
+                    const float depth = Overlap(block, one, x, y);
+                    if (depth > 0) {
+                        Push(one, x * depth, y * depth);
+                    }
+                }
+            }
+        }
+    }
+    const float step = 1.0f - expf(-seconds * 7.0f);
+    for (size_t i = 0; i < all.size(); i++) {
+        std::unordered_map<const void*, Room>::iterator it = Rooms.find(all[i].Unit);
+        if (it == Rooms.end() || abs((int)Frame - it->second.Seen) > 2) {
+            Room fresh = {all[i].OffX, all[i].OffY, (int)Frame};
+            Rooms[all[i].Unit] = fresh;
+            continue;
+        }
+        it->second.X += (all[i].OffX - it->second.X) * step;
+        it->second.Y += (all[i].OffY - it->second.Y) * step;
+        it->second.Seen = Frame;
+    }
+    if (Rooms.size() > 512) {
+        Rooms.clear();
+    }
+
+    // Tracks and wheels press a wreck into the ground.
+    for (size_t i = 0; i < Wrecks.size(); i++) {
+        for (size_t k = 0; k < all.size() && Wrecks[i].Building == NULL && Wrecks[i].Pressed < 0; k++) {
+            if (fabsf(all[k].X - Wrecks[i].X) < 21.0f && fabsf(all[k].Y - Wrecks[i].Y) < 21.0f && all[k].Unit->IsDriving) {
+                Wrecks[i].Pressed = Frame;
+            }
+        }
+    }
+}
+
+void Shift(void const* object, float* at)
+{
+    std::unordered_map<const void*, Room>::const_iterator it = Rooms.find(object);
+    if (it != Rooms.end() && abs((int)Frame - it->second.Seen) <= 2) {
+        at[0] += it->second.X;
+        at[1] += it->second.Y;
+    }
 }
 
 // The harvester in two parts: the truck shows how much ore it carries, and the intake in front moves back and forth.
@@ -605,6 +806,7 @@ void Add_Unit(UnitClass* unit)
     at[3] = Angle_Of(unit->PrimaryFacing);
     at[4] = Angle_Of(unit->SecondaryFacing);
     Follow(unit, at, true);
+    Shift(unit, at);
 
     Leave_Trace(unit, at[0], at[1]);
 
@@ -615,6 +817,7 @@ void Add_Unit(UnitClass* unit)
     }
     int team = Team_Of(unit);
     Render3D::Object object = New_Object(body->Mesh, at[0], at[1], at[2], at[3], team);
+    object.Scale = Unit_Scale(unit->Class->Type);
     object.Alpha = solid;
     object.Damage = Wear(unit);
     object.Glow = Is_Sinking_Shade(unit) ? 60 : unit->FlashCount ? 90 : 0;
@@ -1315,6 +1518,7 @@ bool Outline_Of(ObjectClass const* object, Outline& out)
             at[i] = it->second.Old[i] + (it->second.New[i] - it->second.Old[i]) * Between;
         }
     }
+    Shift(object, at);
     float half = 10, high = 9, deep = 6;
     switch (object->What_Am_I()) {
     case RTTI_INFANTRY:
@@ -2090,6 +2294,7 @@ Scene* Picture(int width, int height, Video3DLayout& layout)
             Add_Building(p);
         }
     }
+    Make_Room(seconds);
     for (index = 0; index < Units.Count(); index++) {
         UnitClass* p = Units.Ptr(index);
         if (!p->IsInLimbo && Can_See(p->Center_Coord())) {
@@ -2652,6 +2857,7 @@ void Scene3D_Lost(TechnoClass const* techno)
     wreck.Y = wreck.Objects[0].Y;
     wreck.Size = is_house ? std::max(((BuildingClass const*)techno)->Class->Width(), ((BuildingClass const*)techno)->Class->Height()) * CELL_SIZE : 24.0f;
     wreck.Born = Frame;
+    wreck.Pressed = -1;
     Wrecks.push_back(wreck);
     if (Wrecks.size() > 40) {
         Wrecks.pop_front();
