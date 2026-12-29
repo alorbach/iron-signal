@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { tables, t } from '../lobby/js/i18n.js';
 import { createProgress, nextMission } from '../lobby/js/progress.js';
-import { findApp } from '../lobby/js/update.js';
+import { findApp, installApp } from '../lobby/js/update.js';
 import { CHANGES, KINDS, released } from '../lobby/js/changes.js';
 import { notes } from '../web/notes.mjs';
 import { NET, cleanServer, engineArguments } from '../lobby/js/protocol.js';
@@ -170,16 +170,31 @@ test('an installed app notices a newer one, and nothing else', async () => {
     assert.equal(url, 'https://a.b/app/version.json');
     return { ok, json: async () => (typeof body === 'string' ? JSON.parse(body) : body) };
   });
-  assert.deepEqual(await find(40, file), { code: 41, megabytes: 96, url: 'https://a.b/app/iron-signal.apk' });
+  assert.deepEqual(await find(40, file), { code: 41, size: file.size, megabytes: 96, url: 'https://a.b/app/iron-signal.apk' });
   assert.equal((await find(0, file)).code, 41); // The browser
   for (const installed of [41, 42]) assert.equal(await find(installed, file), null);
   for (const bad of [{ ...file, file: '../x.apk' }, { ...file, file: '//evil.example/x.apk' }, { ...file, code: '99' }, { ...file, size: 0 }, null, '<html>']) assert.equal(await find(1, bad), null);
   assert.equal(await find(1, file, false), null);
   const release = 'https://github.com/a/iron-signal/releases/download/v1/iron-signal.apk';
-  assert.deepEqual(await find(40, { code: 41, size: 96e6, url: release }), { code: 41, megabytes: 96, url: release });
+  assert.deepEqual(await find(40, { code: 41, size: 96e6, url: release }), { code: 41, size: 96e6, megabytes: 96, url: release });
   for (const url of ['https://evil.example/x.apk', release + '?x', 'javascript:alert(1)', 'https://github.com/a/b/raw/main/x.apk', '', null, 1]) assert.equal(await find(1, { ...file, url }), null);
   assert.equal(await findApp(server, 1, async () => { throw new TypeError('offline'); }), null);
   assert.equal(await findApp('', 1, () => assert.fail('no server')), null);
+});
+
+test('the app reports how its update goes on', async () => {
+  let tell;
+  const asked = [], seen = [];
+  const platform = { on: (name, listener) => { assert.equal(name, 'update'); assert.ok(!tell, 'one listener'); tell = listener; }, update: (...values) => asked.push(values) };
+  const start = () => installApp(platform, { url: 'https://a.b/x.apk', size: 9 }, part => seen.push(part), phase => seen.push(phase));
+  const first = start();
+  for (const state of ['permission', '0', '0.5', 'installing', 'stopped']) tell(state);
+  assert.equal(await first, true);
+  assert.deepEqual(seen, ['permission', 0, 0.5, 'installing']);
+  const second = start();
+  tell('failed');
+  await assert.rejects(second);
+  assert.deepEqual(asked, [['https://a.b/x.apk', 9], ['https://a.b/x.apk', 9]]);
 });
 
 /* js/download.js. A server that does what it is told: each entry of "plan" answers one request. */

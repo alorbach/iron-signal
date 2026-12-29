@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Network play (online, and LAN/IPX over UDP). No other permissions. -->
+    <!-- Network play (online, and LAN/IPX over UDP). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The app replaces itself by a newer version, see Updater. The player has to allow it in the settings of the device. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

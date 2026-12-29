@@ -28,7 +28,7 @@ const shared = {
   isApp: Boolean(app),
   store,
   // 'login' (query string), 'progress' (0 to 1), 'ready', 'failed' (text), 'ended' (reason), 'won' (line of the engine),
-  // 'resumed'
+  // 'resumed', 'update' (0 to 1, or what Updater.java names)
   on(name, listener) { (listeners[name] ||= []).push(listener); },
 };
 
@@ -70,6 +70,8 @@ const android = {
   ...shared,
   version: () => app.version(), // versionCode of build.gradle
   openPage(url) { app.openPage(url); },
+  update(url, size) { app.update(url, String(size)); },
+  stopUpdate() { app.stopUpdate(); },
   defaultServer: () => app.defaultServer() || '',
   files: () => app.files(),
   returnAddress: () => 'ironsignal://auth',

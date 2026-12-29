@@ -12,6 +12,13 @@ export const KINDS = ['balance', 'added', 'fixed'];
 
 export const CHANGES = [
   {
+    version: 51,
+    added: [
+      { de: 'Die Android-App lädt und installiert neue Versionen selbst, ohne Umweg über den Browser. Das gilt ab dem nächsten Update, und beim ersten Mal fragt Android um Erlaubnis.',
+        en: 'The Android app downloads and installs new versions itself, without the browser. This starts with the next update, and Android asks for permission the first time.' },
+    ],
+  },
+  {
     version: 50,
     date: '2026-12-29',
     fixed: [

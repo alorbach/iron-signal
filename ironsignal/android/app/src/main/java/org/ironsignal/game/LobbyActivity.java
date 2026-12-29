@@ -46,12 +46,14 @@ public class LobbyActivity extends Activity {
 
     private final List<String> waiting = new ArrayList<>();
     private WebView page;
+    private Updater updater;
     private boolean isReady;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        updater = new Updater(this, files(), state -> tell("update", state));
         page = new WebView(this);
         page.setBackgroundColor(0xff14171c);
         WebSettings settings = page.getSettings();
@@ -94,6 +96,19 @@ public class LobbyActivity extends Activity {
     protected void onResume() {
         super.onResume();
         tell("resumed", "");
+        updater.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        updater.onPause();
+        super.onPause();
+    }
+
+    /** Where music/, story/ and app/ lie. */
+    private String files() {
+        String files = getString(R.string.game_files);
+        return files.endsWith("/") ? files.substring(0, files.length() - 1) : files;
     }
 
     private void handle(Intent intent) {
@@ -135,6 +150,7 @@ public class LobbyActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        updater.close();
         page.destroy();
         super.onDestroy();
     }
@@ -183,8 +199,7 @@ public class LobbyActivity extends Activity {
         /** Where music/, story/ and app/ lie. */
         @JavascriptInterface
         public String files() {
-            String files = getString(R.string.game_files);
-            return files.endsWith("/") ? files.substring(0, files.length() - 1) : files;
+            return LobbyActivity.this.files();
         }
 
         @JavascriptInterface
@@ -250,7 +265,17 @@ public class LobbyActivity extends Activity {
             }
         }
 
-        /** The browser fetches a newer app, so this one needs no permission to install anything. */
+        /** Fetches a newer app and installs it. The page hears "update" with what Updater reports. */
+        @JavascriptInterface
+        public void update(String url, String size) {
+            runOnUiThread(() -> updater.start(url, Long.parseLong(size)));
+        }
+
+        @JavascriptInterface
+        public void stopUpdate() {
+            runOnUiThread(updater::stop);
+        }
+
         @JavascriptInterface
         public void openPage(String url) {
             Uri address = Uri.parse(url);

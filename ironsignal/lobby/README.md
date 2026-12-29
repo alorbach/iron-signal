@@ -26,9 +26,10 @@ build step. The server is a program of its own and not part of this repository.
 `python3 ironsignal/web/app.py <apk> <site>` puts an app beside the page: `app/iron-signal.apk` and `app/version.json` with its
 number (`versionCode` in `build.gradle`, has to grow with every version) and size. The page in the browser then offers it, and
 an installed app with a lower number shows "new version" on its first page (`js/update.js`). It asks the address of
-the files that it was built for when it starts and at most once an hour after that; without a connection nothing happens. The browser of the device
-does the download, so the app needs no permission to install anything. Android only accepts an update that is signed with the
-same key. The app has to come from the same sources and data as the page, otherwise the two cannot play together. iPhones do
+the files that it was built for when it starts and at most once an hour after that; without a connection nothing happens. The app
+downloads the file and hands it to Android itself (`Updater.java`). The player allows it once to install apps; from Android 12 on there
+is no further question, older versions ask every time. If it fails, the browser of the device can still do the download. Android only
+accepts an update that is signed with the same key. The app has to come from the same sources and data as the page, otherwise the two cannot play together. iPhones do
 not show the link. `app.py <apk> <site> <address>` leaves the app out and names a file of a release on GitHub instead.
 
 ## Changelog

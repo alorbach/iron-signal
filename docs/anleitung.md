@@ -19,7 +19,8 @@ Die Bilder zeigen Version 47.
   schneller.
 - **Als App auf Android:** dem Link unten rechts auf der Startseite folgen oder `iron-signal.apk` aus der
   [neuesten Fassung](https://github.com/alorbach/iron-signal/releases/latest) nehmen. Android fragt einmal, ob dein Browser Apps installieren
-  darf. Die App meldet sich, wenn es eine neue Version gibt. Der Einzelspieler geht dort auch ohne Verbindung, dann fehlen nur einige
+  darf. Gibt es eine neue Version, meldet sich die App und aktualisiert sich auf Tippen selbst. Beim ersten Mal erlaubst du ihr dafür, Apps
+  zu installieren. Der Einzelspieler geht dort auch ohne Verbindung, dann fehlen nur einige
   Musikstücke und die vorgelesene Geschichte.
 - **Auf dem Handy:** zum Spielen quer halten. Das iPhone kann im Browser kein Vollbild, das stört aber nicht.
 - **Was ist neu?** Unten auf der Startseite steht der **Changelog**: was sich von Version zu Version geändert hat, auch an der Balance.

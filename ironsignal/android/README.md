@@ -51,6 +51,9 @@ llvm-readelf -lW lib/arm64-v8a/*.so
   `redalert.ini` turns the intro and raw mouse input off.
 - `LobbyActivity` shows the page of `ironsignal/lobby` and starts the game. Sign-in runs in the
   device's browser and returns as `ironsignal://auth`.
+- `Updater` replaces the app by a newer version that the lobby has found (`REQUEST_INSTALL_PACKAGES`,
+  `UPDATE_PACKAGES_WITHOUT_USER_ACTION`). `Download` goes on where a connection broke. A build for a store that
+  forbids apps to update themselves has to leave both permissions and the offer out.
 - `TlsTunnel` gives the engine an encrypted connection to a `wss://` server.
 - `GameActivity` (an `SDLActivity`, own process) fills the screen and keeps
   only the display cutout free. The engine adapts to any landscape shape.

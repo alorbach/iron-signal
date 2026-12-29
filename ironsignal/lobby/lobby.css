@@ -172,6 +172,7 @@ input::placeholder { color: #98948a; }
 }
 .load { display: grid; gap: 6px; width: min(300px, 100%); min-height: 32px; font-size: .875rem; color: #e4dfd2; text-shadow: 0 1px 3px #000; }
 .bar { height: 4px; border-radius: 2px; background: #0008; overflow: hidden; }
+.new-app { display: grid; gap: 12px; }
 .bar i { display: block; height: 100%; background: var(--signal); transform-origin: 0; transform: scaleX(var(--part, 0)); }
 
 /* One plate in the middle: signing in, name, waiting */

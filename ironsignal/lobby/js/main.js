@@ -9,7 +9,7 @@ import { titlePicture } from './title.js';
 import { showSettings, settingsTab } from './settings.js';
 import { LAST, createProgress } from './progress.js';
 import { createSearch, chartTable, change } from './search.js';
-import { findApp } from './update.js';
+import { findApp, installApp } from './update.js';
 import { canRetry, dataText, startButton } from './waiting.js';
 import { readLegal, legalLink, legalLinks } from './legal.js';
 import { changelogLink } from './changelog.js';
@@ -135,8 +135,27 @@ async function lookForApp() {
 function loadApp(event) {
   if (!platform.isApp) return; // The browser follows the link.
   event.preventDefault();
-  const { megabytes, url } = offer;
-  sheet(t.newAppTitle, h('p.soft', {}, t.newAppText(megabytes)), { small: true, action: { text: t.newAppGo, run: () => platform.openPage(url) } });
+  const found = offer;
+  const text = h('p.soft', {}, t.newAppText(found.megabytes));
+  const bar = h('div.bar', { hidden: true }, h('i'));
+  const phase = name => { bar.hidden = true; text.textContent = t.newAppPhases[name]; say(text.textContent); };
+  const elsewhere = button(t.newAppBrowser, () => platform.openPage(found.url), '', { hidden: true });
+  const run = async () => {
+    elsewhere.hidden = true;
+    try {
+      await installApp(platform, found, part => {
+        bar.hidden = false;
+        bar.style.setProperty('--part', part);
+        text.textContent = t.newAppLoading(Math.floor(part * 100));
+      }, phase);
+    } catch {
+      elsewhere.hidden = false;
+      text.textContent = t.newAppText(found.megabytes);
+      bar.hidden = true;
+      throw new Error(t.newAppFailed);
+    }
+  };
+  sheet(t.newAppTitle, h('div.new-app', {}, text, bar, elsewhere), { small: true, action: { text: t.newAppGo, run }, onclose: () => platform.stopUpdate() });
 }
 
 function showHome() {
