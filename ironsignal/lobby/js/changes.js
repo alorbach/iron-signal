@@ -13,6 +13,7 @@ export const KINDS = ['balance', 'added', 'fixed'];
 export const CHANGES = [
   {
     version: 49,
+    date: '2026-12-29',
     balance: [
       { de: 'Einheiten, die sich gegenseitig den Weg versperren, machen nach einigen Sekunden Platz. Ist ein Ziel dauerhaft nicht erreichbar, endet der Befehl nach 45 Sekunden, und Sammler arbeiten weiter.',
         en: 'Units that block each other make room after some seconds. When a goal stays out of reach, the order ends after 45 seconds, and harvesters go back to work.' },
