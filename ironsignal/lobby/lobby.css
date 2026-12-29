@@ -144,10 +144,10 @@ input::placeholder { color: #98948a; }
 .legal a { min-height: 44px; display: flex; align-items: center; padding: 0 6px; color: #e4dfd2; }
 .card > a { color: var(--soft); min-height: 44px; display: flex; align-items: center; width: fit-content; }
 @media (max-width: 559px) { /* A line of its own above the music button and the link to the app. */
-  .legal { left: calc(var(--left) - 6px); bottom: calc(max(10px, var(--bottom)) + 46px); }
+  .legal { left: calc(var(--left) - 6px); bottom: calc(max(10px, var(--bottom)) + 46px); font-size: min(.8125rem, 3.6vw); } /* Four links fit, also with large letters. */
   .home { padding-bottom: calc(var(--bottom) + 104px); }
 }
-@media (max-width: 349px) { .legal { font-size: .75rem; } .legal a { padding: 0 4px; } }
+@media (max-width: 349px) { .legal a { padding: 0 4px; } }
 @media (orientation: landscape) and (max-height: 520px) { /* Leaves the name free. */
   .home nav { grid-template-columns: 1fr 1fr; width: min(460px, 100%); }
   .notes { position: fixed; top: calc(var(--top) + 12px); right: calc(var(--right) + 12px); width: min(230px, 40vw); justify-items: end; text-align: right; margin: 0; }
