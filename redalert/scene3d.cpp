@@ -74,6 +74,7 @@ float ZoomCells = 27.0f;
 float ZoomGoal = 27.0f;
 float ZoomSpeed = 12.0f; // Lower at the end of a battle.
 float ZoomBefore = 0; // The zoom of the player while the end of a battle is shown, or 0.
+int Beyond = 0; // How far the view has gone past the right edge of the map, in leptons. See Room_Beyond().
 float ZoomX = 0, ZoomY = 0; // Where the wheel was turned, in pixels from the middle of the view.
 Scene TheScene;
 float Sight[MAP_CELL_TOTAL];
@@ -1884,13 +1885,45 @@ void Lay_Out(int width, int height, Video3DLayout& layout)
     }
 }
 
+int Right_Edge()
+{
+    return (Map.MapCellX + Map.MapCellWidth) * CELL_LEPTON_W;
+}
+
+// The engine knows only views within the map. Any other way of moving there leaves the right edge or keeps it in view.
+int Beyond_At(COORDINATE corner)
+{
+    return (int)Coord_X(corner) + Map.TacLeptonWidth >= Right_Edge() ? Beyond : 0;
+}
+
+// The small map and the money cover the battlefield on its right side. The view may go so far past the edge of the map that
+// all of the land comes out beside them, and no further. 0 where they have a column of their own.
+int Room_Beyond()
+{
+    const Render3D::Rect* covers[3] = {&Hud_Place.Head, &Hud_Place.Radar, &Hud_Place.Chart};
+    const Render3D::Rect& window = TheScene.Window;
+    const float gap = window.H * 0.015f, old = TheScene.View.Width;
+    float room = 0;
+    TheScene.View.Width = View_Cells() * CELL_SIZE;
+    for (int i = 0; i < 3; i++) {
+        const Render3D::Rect& cover = *covers[i];
+        float x, y;
+        // Lower on the screen is closer to the eye, so the lower left corner needs the most.
+        if (cover.W > 0 && cover.X < window.X + window.W && Window_To_Ground(TheScene, cover.X - gap, cover.Y + cover.H, x, y)) {
+            room = std::max(room, Map.TacLeptonWidth / 2 - (x - TheScene.View.X) / UNITS);
+        }
+    }
+    TheScene.View.Width = old;
+    return (int)room;
+}
+
 // Shows this many cells. The point so many pixels from the middle of the view keeps its place.
 void Zoom_Around(float cells, float dx, float dy)
 {
     const float before = View_Cells();
     ZoomCells = cells;
     const float gain = (before - View_Cells()) * CELL_LEPTON_W / std::max(1.0f, TheScene.Window.W);
-    Scene3D_Fit_View((int)Coord_X(Map.DesiredTacticalCoord) + Map.TacLeptonWidth / 2 + (int)lroundf(dx * gain),
+    Scene3D_Fit_View((int)Coord_X(Map.DesiredTacticalCoord) + Beyond_At(Map.DesiredTacticalCoord) + Map.TacLeptonWidth / 2 + (int)lroundf(dx * gain),
                      (int)Coord_Y(Map.DesiredTacticalCoord) + Map.TacLeptonHeight / 2 + (int)lroundf(dy * gain / SIN_PITCH));
 }
 
@@ -1900,6 +1933,15 @@ void Look_From(int x, int y)
     ScenarioInit++;
     Map.Set_Tactical_Position(XY_Coord(x, y));
     ScenarioInit--;
+}
+
+// The same for any place, kept in the bounds of the view.
+void Look_From_Within(int x, int y)
+{
+    const int last = Right_Edge() - Map.TacLeptonWidth;
+    Beyond = x > last ? std::min(x - last, Room_Beyond()) : 0;
+    Look_From(Bound(x, Map.MapCellX * CELL_LEPTON_W, last),
+              Bound(y, Map.MapCellY * CELL_LEPTON_H, (Map.MapCellY + Map.MapCellHeight) * CELL_LEPTON_H - (int)Map.TacLeptonHeight));
 }
 
 // IRONSIGNAL_MAPSHOT, for the previews of the lobby: only the land of the whole map, without a side or a panel. The places
@@ -1974,7 +2016,7 @@ Scene* Picture(int width, int height, Video3DLayout& layout)
     TheScene.IsNight = Scen.IsNight;
     TheScene.Theater = Scen.Theater == THEATER_SNOW ? 1 : Scen.Theater == THEATER_INTERIOR ? 2 : 0;
     TheScene.Map = Render3D::Rect{Map.MapCellX * CELL_SIZE, Map.MapCellY * CELL_SIZE, Map.MapCellWidth * CELL_SIZE, Map.MapCellHeight * CELL_SIZE};
-    TheScene.View.X = (Coord_X(Map.TacticalCoord) + Map.TacLeptonWidth * 0.5f) * UNITS;
+    TheScene.View.X = (Coord_X(Map.TacticalCoord) + Beyond_At(Map.TacticalCoord) + Map.TacLeptonWidth * 0.5f) * UNITS;
     TheScene.View.Y = (Coord_Y(Map.TacticalCoord) + Map.TacLeptonHeight * 0.5f) * UNITS;
     TheScene.View.Width = View_Cells() * CELL_SIZE;
     if (ChronalVortex.Is_Active()) {
@@ -2330,7 +2372,7 @@ void Scene3D_Dialog(int x, int y, int w, int h)
 
 void Scene3D_Fit_View(void)
 {
-    Scene3D_Fit_View(Coord_X(Map.DesiredTacticalCoord) + Map.TacLeptonWidth / 2, Coord_Y(Map.DesiredTacticalCoord) + Map.TacLeptonHeight / 2);
+    Scene3D_Fit_View((int)Coord_X(Map.DesiredTacticalCoord) + Beyond_At(Map.DesiredTacticalCoord) + Map.TacLeptonWidth / 2, Coord_Y(Map.DesiredTacticalCoord) + Map.TacLeptonHeight / 2);
 }
 
 void Scene3D_Fit_View(int cx, int cy)
@@ -2345,9 +2387,7 @@ void Scene3D_Fit_View(int cx, int cy)
     height = std::min(height, Map.MapCellHeight * CELL_LEPTON_H);
     Map.TacLeptonWidth = width;
     Map.TacLeptonHeight = height;
-    int x = Bound(cx - width / 2, Map.MapCellX * CELL_LEPTON_W, (Map.MapCellX + Map.MapCellWidth) * CELL_LEPTON_W - width);
-    int y = Bound(cy - height / 2, Map.MapCellY * CELL_LEPTON_H, (Map.MapCellY + Map.MapCellHeight) * CELL_LEPTON_H - height);
-    Look_From(x, y);
+    Look_From_Within(cx - width / 2, cy - height / 2);
     TheScene.View.Width = View_Cells() * CELL_SIZE; // Moving the view before the next picture needs the scale.
 }
 
@@ -2385,11 +2425,13 @@ void Scene3D_Set_Width(float cells)
 void Scene3D_Pan(float dx, float dy)
 {
     float scale = 1.0f / (std::max(0.01f, Pixels_Per_Unit(TheScene)) * UNITS);
-    int x = (int)Coord_X(Map.DesiredTacticalCoord) - (int)lroundf(dx * scale);
-    int y = (int)Coord_Y(Map.DesiredTacticalCoord) - (int)lroundf(dy * scale / SIN_PITCH);
-    x = Bound(x, Map.MapCellX * CELL_LEPTON_W, (Map.MapCellX + Map.MapCellWidth) * CELL_LEPTON_W - (int)Map.TacLeptonWidth);
-    y = Bound(y, Map.MapCellY * CELL_LEPTON_H, (Map.MapCellY + Map.MapCellHeight) * CELL_LEPTON_H - (int)Map.TacLeptonHeight);
-    Look_From(x, y);
+    Look_From_Within((int)Coord_X(Map.DesiredTacticalCoord) + Beyond_At(Map.DesiredTacticalCoord) - (int)lroundf(dx * scale),
+                     (int)Coord_Y(Map.DesiredTacticalCoord) - (int)lroundf(dy * scale / SIN_PITCH));
+}
+
+bool Scene3D_Has_More_Right(void)
+{
+    return Scene3D_Active() && Beyond_At(Map.DesiredTacticalCoord) < Room_Beyond();
 }
 
 float Scene3D_Scroll_Speed(void)

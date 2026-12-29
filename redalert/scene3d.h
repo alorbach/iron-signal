@@ -29,6 +29,8 @@ void Scene3D_Set_Width(float cells);
 void Scene3D_Zoom_Out(void);
 // Moves the view by window pixels.
 void Scene3D_Pan(float dx, float dy);
+// At the right edge of the map the view goes a little further, until nothing is left below the small map.
+bool Scene3D_Has_More_Right(void);
 // Window pixels in a second for keys, mouse and the edge of the screen, after the option "scroll rate".
 float Scene3D_Scroll_Speed(void);
 

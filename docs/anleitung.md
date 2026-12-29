@@ -147,6 +147,9 @@ Tipps für den Haushalt:
 Die Übersichtskarte ist von Anfang an da: erkundetes Land, Erz und deine eigene Seite. Gegner zeigt sie erst mit einem **Radarturm**, der Strom
 hat (rechts). Rote Ringe markieren Stellen, an denen du angegriffen wirst. Am PC schickt ein Rechtsklick auf die Karte deine Auswahl dorthin.
 
+Wo die Übersichtskarte auf dem Schlachtfeld liegt, kannst du die Ansicht ein Stück über den rechten Rand hinaus schieben. Das Gelände
+darunter kommt dann neben ihr zum Vorschein.
+
 ## Kämpfen
 
 ![Ein Angriff mit Panzern und Soldaten, alle ausgewählt](images/battle-pc.webp)

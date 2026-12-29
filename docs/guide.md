@@ -144,6 +144,8 @@ Some hints for the household:
 The small map is there from the start: explored land, ore and your own side. You only see your enemies on it with a **radar dome** that has
 power (right). Red rings mark places where you are being attacked. On the PC, a right click on the small map sends the selected units there.
 
+Where the small map lies on the battlefield, you can move the view a little past the right edge. The land below it then comes out beside it.
+
 ## Fighting
 
 ![An attack with tanks and soldiers, all of them selected](images/battle-pc.webp)

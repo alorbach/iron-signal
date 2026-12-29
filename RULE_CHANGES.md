@@ -79,6 +79,8 @@ selection or cancels. These are additions; none of them changes the rules:
 - The arrow keys scroll the map. In the original they scrolled the building buttons, which now follow page up and page down.
 - The edge of the screen scrolls the map as in the original, in a browser only while the game fills the screen.
 - The wheel zooms towards the pointer. A double click on an own unit selects all of its kind in view, as on a phone.
+- Where the small map lies on the battlefield, the view goes a little past the right edge of the map, so that no land stays
+  hidden below it.
 
 ## Small map without a radar building
 

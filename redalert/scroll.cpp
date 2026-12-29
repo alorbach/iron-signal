@@ -111,7 +111,7 @@ static void Scroll_Smoothly(int x, int y, bool is_banding)
             static MouseType const shapes[3][3] = {{MOUSE_NW, MOUSE_N, MOUSE_NE}, {MOUSE_W, MOUSE_NORMAL, MOUSE_E}, {MOUSE_SW, MOUSE_S, MOUSE_SE}};
             MouseType const shape = shapes[dy + 1][dx + 1];
             int distance = CELL_LEPTON_W / 2;
-            bool const possible = Map.Scroll_Map(Facing_Dir((FacingType)(shape - MOUSE_N)), distance, false);
+            bool const possible = Map.Scroll_Map(Facing_Dir((FacingType)(shape - MOUSE_N)), distance, false) || (dx > 0 && Scene3D_Has_More_Right());
             Map.Override_Mouse_Shape(possible ? shape : (MouseType)(shape + (MOUSE_NO_N - MOUSE_N)), false);
         }
     }
