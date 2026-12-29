@@ -28,6 +28,8 @@ jobs:
         with: { persist-credentials: false }
       - name: The tag fits the version of the app
         run: grep -Eq "^ *versionCode ${GITHUB_REF_NAME#v}\$" ironsignal/android/app/build.gradle
+      - name: The changelog has this version
+        run: node ironsignal/web/notes.mjs "${GITHUB_REF_NAME#v}"
       - name: The game data that belongs to this version
         id: pinned
         run: grep -Ex '[0-9a-f]{40}' ironsignal/data/commit | sed 's/^/commit=/' >> "$GITHUB_OUTPUT"
@@ -143,7 +145,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp signed/app-release-unsigned.apk iron-signal.apk
-          gh release create "$GITHUB_REF_NAME" iron-signal.apk --verify-tag --title "Iron Signal ${GITHUB_REF_NAME#v}" --generate-notes
+          node ironsignal/web/notes.mjs "${GITHUB_REF_NAME#v}" > notes.md
+          gh release create "$GITHUB_REF_NAME" iron-signal.apk --verify-tag --title "Iron Signal ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes
           python3 ironsignal/web/app.py signed/app-release-unsigned.apk site \
               "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/iron-signal.apk"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

@@ -20,6 +20,7 @@ The pictures show version 47.
   [latest release](https://github.com/alorbach/iron-signal/releases/latest). Android asks once whether your browser may install apps. The app
   tells you when there is a new version. It also plays single player without a connection; some music and the narration are missing then.
 - **On a phone:** hold it sideways to play. The iPhone cannot fill the whole screen in the browser, which does no harm.
+- **What is new?** The **changelog** at the bottom of the first page lists what changed from version to version, the balance included.
 
 You do not need an account for the single player game. Choose **Single player**, then **Campaign**. The first time, a short training comes
 before the first mission. It shows every step with an arrow, on the phone for fingers and on the PC for the mouse.

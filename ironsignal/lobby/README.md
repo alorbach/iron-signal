@@ -14,6 +14,7 @@ build step. The server is a program of its own and not part of this repository.
 | `js/main.js`, `js/ui.js`, `lobby.css` | pages and controls |
 | `js/search.js` | search for an opponent, table of the ranking |
 | `js/progress.js` | which missions are won, on the device and in the account |
+| `js/changes.js`, `js/changelog.js` | what changed from version to version, and the sheet that shows it |
 | `js/i18n.js` | all texts, German and English |
 | `maps/`, `art/`, `backdrop.svg` | part of the game data, not in this repository (`ironsignal/data/unpack.py` puts them here); in `maps/maps.json`, `modes` says for which kinds of games a map is offered, `maps/missions.json` has the names of the missions |
 | `js/update.js` | finds the Android app on the server |
@@ -29,6 +30,13 @@ the files that it was built for when it starts and at most once an hour after th
 does the download, so the app needs no permission to install anything. Android only accepts an update that is signed with the
 same key. The app has to come from the same sources and data as the page, otherwise the two cannot play together. iPhones do
 not show the link. `app.py <apk> <site> <address>` leaves the app out and names a file of a release on GitHub instead.
+
+## Changelog
+
+The first page links to it. Every change that players notice gets a line in `js/changes.js`, in German and English, together with the
+change itself: under `balance` what changes a battle (with the old and the new value), else under `added` or `fixed`. The entry of the
+next version has no date, so the game does not show it yet. Whoever raises `versionCode` in `build.gradle` adds the day of the release;
+`lobby_test.mjs` fails otherwise. `web/notes.mjs` turns the same entry into the text of the release on GitHub.
 
 ## Legal pages
 

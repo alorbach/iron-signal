@@ -22,6 +22,7 @@ Die Bilder zeigen Version 47.
   darf. Die App meldet sich, wenn es eine neue Version gibt. Der Einzelspieler geht dort auch ohne Verbindung, dann fehlen nur einige
   Musikstücke und die vorgelesene Geschichte.
 - **Auf dem Handy:** zum Spielen quer halten. Das iPhone kann im Browser kein Vollbild, das stört aber nicht.
+- **Was ist neu?** Unten auf der Startseite steht der **Changelog**: was sich von Version zu Version geändert hat, auch an der Balance.
 
 Für den Einzelspieler brauchst du kein Konto. Wähle **Einzelspieler**, dann **Kampagne**. Beim ersten Mal kommt vor der ersten Mission eine
 kurze Einführung. Sie zeigt jeden Schritt mit einem Pfeil, auf dem Handy für Finger und am PC für die Maus.

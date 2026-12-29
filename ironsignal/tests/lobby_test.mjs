@@ -6,6 +6,8 @@ import test from 'node:test';
 import { tables, t } from '../lobby/js/i18n.js';
 import { createProgress, nextMission } from '../lobby/js/progress.js';
 import { findApp } from '../lobby/js/update.js';
+import { CHANGES, KINDS, released } from '../lobby/js/changes.js';
+import { notes } from '../web/notes.mjs';
 import { NET, cleanServer, engineArguments } from '../lobby/js/protocol.js';
 
 const root = new URL('../../', import.meta.url);
@@ -18,13 +20,33 @@ test('both languages have the same texts', () => {
 });
 
 test('all texts the page uses exist', () => {
-  for (const file of ['main', 'ui', 'search', 'settings', 'progress', 'waiting']) {
+  for (const file of ['main', 'ui', 'search', 'settings', 'progress', 'waiting', 'changelog']) {
     for (const [, key] of read(`ironsignal/lobby/js/${file}.js`).matchAll(/\bt\.([a-zA-Z]+)/g)) assert.ok(key in t, key);
   }
 });
 
 test('the network version is the one of the engine', () => {
   assert.equal(NET, Number(/IRON_NET_PROTOCOL = (\d+)/.exec(read('redalert/netsafe.h'))[1]));
+});
+
+test('the changelog has this version, in order and in both languages', () => {
+  const current = Number(/versionCode (\d+)/.exec(read('ironsignal/android/app/build.gradle'))[1]);
+  assert.equal(released()[0].version, current, 'js/changes.js needs an entry with a date for the versionCode of build.gradle, and no date for a later one');
+  CHANGES.forEach((change, index) => {
+    if (index) assert.equal(change.version, CHANGES[index - 1].version - 1);
+    assert.ok(change.date ? /^\d{4}-\d\d-\d\d$/.test(change.date) && !isNaN(Date.parse(change.date)) : change.version > current, `date of ${change.version}`);
+    const kinds = Object.keys(change).filter(key => !['version', 'date'].includes(key));
+    assert.ok(kinds.length && kinds.every(kind => KINDS.includes(kind) && change[kind].length), `kinds of ${change.version}`);
+    for (const line of kinds.flatMap(kind => change[kind])) assert.ok(line.de?.trim() && line.en?.trim(), `both languages in ${change.version}`);
+  });
+  for (const table of Object.values(tables)) assert.deepEqual(Object.keys(table.changeKinds), KINDS);
+});
+
+test('a release on GitHub gets its text from the changelog', () => {
+  const { version, added } = released()[0];
+  assert.ok(notes(version).includes(`- ${added[0].en}`) && notes(version).includes(`- ${added[0].de}`));
+  assert.equal(notes(version + 1), null); // Not released.
+  assert.equal(notes(1), null);
 });
 
 test('server addresses', () => {
