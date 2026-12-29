@@ -13,6 +13,7 @@ export const KINDS = ['balance', 'added', 'fixed'];
 export const CHANGES = [
   {
     version: 50,
+    date: '2026-12-29',
     fixed: [
       { de: 'Sammler schneiden auf dem Weg zur Raffinerie nicht mehr deren Ecke.',
         en: 'Harvesters no longer cut the corner of the refinery they drive to.' },
