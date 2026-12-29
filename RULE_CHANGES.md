@@ -22,8 +22,8 @@ RULES.INI; the game refuses to start otherwise.
 | In a network game the iron curtain and the chronosphere work on the unit that the order names. | The original asks for the unit below the mouse, which is a different one for every player and separates their games. | none |
 | No unit is faster in a formation than on its own. | The speed comes with the order, so a changed game could send tanks across the map at any speed. | none |
 
-Only the picture: vehicles that would overlap are drawn up to a quarter of a cell apart, and wrecks sink into the ground
-under vehicles that drive over them. The rules know nothing of it.
+Only the picture: vehicles that would overlap are drawn up to a quarter of a cell apart and beside walls a little more,
+and wrecks sink into the ground under vehicles that drive over them. The rules know nothing of it.
 
 ## Things on the maps
 

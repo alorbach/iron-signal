@@ -542,8 +542,8 @@ void Update_Weather(float seconds)
 }
 
 // The game knows only cells: a tank that stands across its cell, or a harvester that is longer than one, reaches into the next.
-// The pictures make room for each other, up to a quarter of a cell. The game itself knows nothing of it, so it stays the same
-// for all players.
+// The pictures make room for each other, up to a quarter of a cell, and keep out of walls. The game itself
+// knows nothing of it, so it stays the same for all players.
 struct Room
 {
     float X, Y;
@@ -629,15 +629,18 @@ float Overlap(Footing const& a, Footing const& b, float& x, float& y)
     return best;
 }
 
-void Push(Footing& who, float x, float y)
+// Vehicles make each other move only a little. A wall has the last word: the long ones reach far over it when they turn beside it.
+const float MOST_FOR_VEHICLES = 6.0f, MOST_FOR_WALLS = 10.0f;
+
+void Push(Footing& who, float x, float y, float most)
 {
-    const float MOST = 6.0f;
+    most = std::max(most, sqrtf(who.OffX * who.OffX + who.OffY * who.OffY));
     who.OffX += x;
     who.OffY += y;
     const float length = sqrtf(who.OffX * who.OffX + who.OffY * who.OffY);
-    if (length > MOST) {
-        who.OffX *= MOST / length;
-        who.OffY *= MOST / length;
+    if (length > most) {
+        who.OffX *= most / length;
+        who.OffY *= most / length;
     }
 }
 
@@ -647,8 +650,15 @@ bool Is_Solid(CELL cell, UnitClass const* unit)
     CellClass const& land = Map[cell];
     BuildingClass const* building = land.Cell_Building();
     if (building != NULL) {
-        return !building->Class->IsWall && *building != STRUCT_REPAIR && *building != STRUCT_AVMINE && *building != STRUCT_APMINE
-               && building != unit->Contact_With_Whom();
+        if (building == unit->Contact_With_Whom()) {
+            // On the way there it is a wall like any other, only on its own ground the unit goes into the dock or out of the gate.
+            CELL const here = Coord_Cell(unit->Center_Coord());
+            int const x = Cell_X(here) - Coord_XCell(building->Coord), y = Cell_Y(here) - Coord_YCell(building->Coord);
+            if (x >= 0 && y >= 0 && x < building->Class->Width() && y <= building->Class->Height()) {
+                return false;
+            }
+        }
+        return !building->Class->IsWall && *building != STRUCT_REPAIR && *building != STRUCT_AVMINE && *building != STRUCT_APMINE;
     }
     return Scen.Look == LOOK_CITY && land.Land_Type() == LAND_ROCK;
 }
@@ -683,8 +693,8 @@ void Make_Room(float seconds)
             Footing &a = all[near_ones[i].first], &b = all[near_ones[i].second];
             const float depth = Overlap(a, b, x, y);
             if (depth > 0) {
-                Push(a, -x * depth / 2, -y * depth / 2);
-                Push(b, x * depth / 2, y * depth / 2);
+                Push(a, -x * depth / 2, -y * depth / 2, MOST_FOR_VEHICLES);
+                Push(b, x * depth / 2, y * depth / 2, MOST_FOR_VEHICLES);
             }
         }
         for (size_t i = 0; i < all.size(); i++) {
@@ -700,13 +710,13 @@ void Make_Room(float seconds)
                     Footing block = {NULL, Cell_X(cell) * CELL_SIZE + HALF, Cell_Y(cell) * CELL_SIZE + HALF, 1, 0, HALF - 1.2f, HALF - 1.2f, 0, 0};
                     const float depth = Overlap(block, one, x, y);
                     if (depth > 0) {
-                        Push(one, x * depth, y * depth);
+                        Push(one, x * depth, y * depth, MOST_FOR_WALLS);
                     }
                 }
             }
         }
     }
-    const float step = 1.0f - expf(-seconds * 7.0f);
+    const float step = 1.0f - expf(-seconds * 12.0f);
     for (size_t i = 0; i < all.size(); i++) {
         std::unordered_map<const void*, Room>::iterator it = Rooms.find(all[i].Unit);
         if (it == Rooms.end() || abs((int)Frame - it->second.Seen) > 2) {
