@@ -156,7 +156,7 @@ static void Rescue_AI(void)
     if (safe != shown) {
         if (safe > shown) {
             char text[64];
-            snprintf(text, sizeof(text), "Safe: %d of %d", safe, Goal.RescueCount);
+            snprintf(text, sizeof(text), Translated("Safe: %d of %d"), safe, Goal.RescueCount);
             Report(text);
         }
         shown = safe;
@@ -173,6 +173,7 @@ static void Convoy_AI(void)
 {
     static int seen = 0; // Only for the messages.
     static int arrived = 0;
+    static int last = 0;
 
     if (Goal.ConvoyPoint == -1 || Scen.Waypoint[Goal.ConvoyPoint] == -1) {
         return;
@@ -187,13 +188,18 @@ static void Convoy_AI(void)
             safe += Distance(ship->Coord, harbour) <= Goal.ConvoyRadius * CELL_LEPTON_W;
         }
     }
-    char text[64];
+    if ((int)Frame != last + TICKS_PER_SECOND) { // The mission begins again, or a saved game goes on. Nothing has happened since then.
+        seen = afloat;
+        arrived = safe;
+    }
+    last = Frame;
+    char text[80];
     if (afloat < seen) {
-        snprintf(text, sizeof(text), "Transport sunk. Still at sea: %d", afloat - safe);
+        snprintf(text, sizeof(text), Translated("Transport sunk. Still at sea: %d"), afloat - safe);
         Report(text);
     }
     if (safe > arrived) {
-        snprintf(text, sizeof(text), "Transports in the harbour: %d. Allowed: %d", safe, Goal.ConvoyAllowed);
+        snprintf(text, sizeof(text), Translated("Transports in the harbour: %d. Allowed: %d"), safe, Goal.ConvoyAllowed);
         Report(text);
     }
     seen = afloat;

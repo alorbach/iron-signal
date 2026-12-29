@@ -508,25 +508,29 @@ function connect() {
 
 // The match was scored while this page was not connected.
 async function fetchVerdict() {
-  const { match, slot } = state.launched;
+  const { match, slot } = state.launched, { lobby } = state;
   let entry;
   for (let round = 0; !entry && round < 20; round++) {
     if (round) await new Promise(done => setTimeout(done, 3000));
-    if (state.launched?.match !== match || !state.api) return;
+    if (state.launched?.match !== match || state.lobby !== lobby) return; // Has left the lobby. The next visit asks again.
     entry = (await state.api.matches().catch(() => null))?.matches.find(one => one.match === match);
   }
-  if (!entry || state.launched?.match !== match) return;
+  if (!entry || state.launched?.match !== match || state.lobby !== lobby) return;
   scored(match, { state: entry.result === 'void' ? 'void' : 'final', reason: entry.reason, players: [{ slot, result: entry.result, ...(entry.rating && { rating: entry.rating, rating_change: entry.rating_change || 0 }) }] });
 }
 
 function scored(match, verdict) {
-  const { slot = null, side } = state.launched?.match === match ? state.launched : {};
-  state.match = null;
-  state.launched = null;
-  store('launched', null);
+  const isLaunched = state.launched?.match === match, isRoom = state.match?.match === match;
+  if (!isLaunched && !isRoom) return; // Known already, or this player has begun another match since he left that one.
+  const { slot = null, side } = isLaunched ? state.launched : {};
+  if (isRoom) state.match = null;
+  if (isLaunched) {
+    state.launched = null;
+    store('launched', null);
+  }
   store('outcome', { verdict, slot, side, engine: store('outcome')?.engine });
   if (!platform.isApp && ['playing', 'ended'].includes(page.name)) return; // Shown after the page has loaded again.
-  if (page.name !== 'main') showMain();
+  if (page.name !== 'main' && !state.match) showMain(); // Whoever is in a new room stays there.
   showOutcome();
 }
 
