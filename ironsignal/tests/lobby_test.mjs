@@ -43,8 +43,8 @@ test('the changelog has this version, in order and in both languages', () => {
 });
 
 test('a release on GitHub gets its text from the changelog', () => {
-  const { version, added } = released()[0];
-  assert.ok(notes(version).includes(`- ${added[0].en}`) && notes(version).includes(`- ${added[0].de}`));
+  const { version, ...change } = released()[0];
+  for (const line of KINDS.flatMap(kind => change[kind] || [])) assert.ok(notes(version).includes(`- ${line.en}\n`) && notes(version).includes(`- ${line.de}\n`));
   assert.equal(notes(version + 1), null); // Not released.
   assert.equal(notes(1), null);
 });
