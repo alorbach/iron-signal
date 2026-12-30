@@ -13,6 +13,7 @@ export const KINDS = ['balance', 'added', 'fixed'];
 export const CHANGES = [
   {
     version: 52,
+    date: '2026-12-30',
     added: [
       { de: 'Auf Handy und Tablet ist die Taste für Gruppe 1 immer da. Solange sie blass ist, speichert ein Tipp darauf die ausgewählten Einheiten. Das Plus darüber legt weitere Gruppen an.',
         en: 'On phones and tablets, the button for group 1 is always there. While it is pale, a tap on it stores the selected units. The plus above it adds more groups.' },
