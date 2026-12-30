@@ -55,7 +55,7 @@ kurze Einführung. Sie zeigt jeden Schritt mit einem Pfeil, auf dem Handy für F
 
 | | |
 | --- | --- |
-| **1** | Deine Gruppen, bis zu vier. Eine Zahl antippen ruft die Gruppe, noch einmal antippen zeigt, wo sie ist. **Halten** speichert stattdessen die jetzige Auswahl dort. |
+| **1** | Deine Gruppen, bis zu vier. Die **1** ist immer da: Solange sie blass ist, speichert ein Tipp darauf die jetzige Auswahl. Eine Zahl antippen ruft die Gruppe, noch einmal antippen zeigt, wo sie ist. **Halten** speichert stattdessen die jetzige Auswahl dort. |
 | **2** | Plus: macht aus der Auswahl eine neue Gruppe |
 | **3** | Zurück zur Basis; alle im Bild auswählen |
 | **4** | Drei Punkte: weitere Befehle für die Auswahl |

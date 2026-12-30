@@ -49,7 +49,7 @@ enum ButtonType
 const float FILL = 0.9f;       // Diameter of a button, the rest of a step is space.
 const float DRAG = 2.5f;       // Millimetres until a finger on the building icons scrolls them.
 const float HOLD_TIME = 0.42f; // Holding a group button this long stores the selection in it.
-const uint32_t INK = 0xFFE4F0F4, BACK = 0xA0181C14, RIM = 0xC05A9DB4, PRESSED = 0xD03C6474, ACTIVE = 0xE02838C8, READY = 0xE0408830;
+const uint32_t INK = 0xFFE4F0F4, PALE = 0x60E4F0F4, BACK = 0xA0181C14, RIM = 0xC05A9DB4, PRESSED = 0xD03C6474, ACTIVE = 0xE02838C8, READY = 0xE0408830;
 
 bool IsShown = false;
 bool HasOrders = false; // Something of the player is selected.
@@ -61,6 +61,7 @@ bool HeldDone = false;
 bool IsFolded = false;  // Radar and building buttons make room for the battlefield.
 bool IsFraming = false; // The next drag draws a selection frame.
 bool IsOpen = false;    // The orders behind MORE are shown.
+float HintTime = 0;     // Seconds that the hint for the empty first group still stands.
 bool Sticky[2] = {false, false}; // Force attack, force move.
 
 // A finger on the building icons: a tap builds, holding cancels, moving scrolls.
@@ -361,6 +362,10 @@ void Tap(int button)
         // The second tap shows where the group is.
         if (Group_Exists(button - GROUP_1, selected)) {
             Press_Key(Group_Key(button - GROUP_1) | (selected ? WWKEY_ALT_BIT : 0));
+        } else if (Own_Selection()) {
+            Store_Group(button - GROUP_1);
+        } else {
+            HintTime = 3.0f;
         }
         break;
     case MENU:
@@ -426,8 +431,9 @@ void Tap(int button)
     }
 }
 
-// The groups stand above each other at the left edge, the first one next to the thumb. Everything else lies below, the rare
-// orders in a second row. Returns false for a hidden button.
+// The groups stand above each other at the left edge, the first one next to the thumb. That one always shows, also empty, so that
+// everybody sees what the plus above it adds. Everything else lies below, the rare orders in a second row. Returns false for a
+// hidden button.
 bool Where(int button, float& x, float& y)
 {
     const float step = Touch_Place.Step;
@@ -435,9 +441,13 @@ bool Where(int button, float& x, float& y)
     y = Touch_Place.Bottom - step * 0.55f;
     if (button <= GROUP_4 || button == ADD) {
         bool selected;
-        const int group = button == ADD ? Free_Group() : button - GROUP_1;
-        y -= step * (group + 1);
-        return button == ADD ? group >= 0 && HasOrders && !IsPlacing && !Selection_Is_Group() : Group_Exists(group, selected);
+        int place = button - GROUP_1;
+        if (button == ADD) {
+            for (place = 1; place < 4 && Group_Exists(place, selected); place++) {
+            }
+        }
+        y -= step * (place + 1);
+        return button == ADD ? place < 4 && HasOrders && !IsPlacing && !Selection_Is_Group() : button == GROUP_1 || Group_Exists(place, selected);
     }
     if (button == MENU) {
         x = Touch_Place.MenuX;
@@ -630,17 +640,27 @@ void Touch_Bar_Draw(float seconds)
             continue;
         }
         const float radius = Radius_Of(i);
-        bool selected = false, on = i == FRAME ? IsFraming : i == MORE ? IsOpen : (i == FORCE_ATTACK || i == FORCE_MOVE) && Sticky[i - FORCE_ATTACK];
+        bool selected = false, empty = false, on = i == FRAME ? IsFraming : i == MORE ? IsOpen : (i == FORCE_ATTACK || i == FORCE_MOVE) && Sticky[i - FORCE_ATTACK];
         if (i <= GROUP_4) {
-            Group_Exists(i - GROUP_1, selected);
+            empty = !Group_Exists(i - GROUP_1, selected);
+            selected = selected && !empty;
         }
         Ring(x, y, 0, radius, i == CONFIRM ? READY : on ? (i == MORE ? PRESSED : ACTIVE) : i == Held ? PRESSED : BACK);
         Ring(x, y, radius * 0.93f, radius, selected ? INK : RIM);
         if (i == Held && i <= GROUP_4) {
             Ring(x, y, radius * 0.84f, radius, INK, std::min(1.0f, HeldTime / HOLD_TIME));
         }
-        Pen pen = {x, y, radius * 0.5f, INK};
+        Pen pen = {x, y, radius * 0.5f, empty ? PALE : INK};
         Icon(i, pen);
+        if (i == GROUP_1 && HintTime > 0) {
+            HintTime = empty && !HasOrders ? HintTime - seconds : 0;
+            const float size = 3.4f * Touch_Place.Unit;
+            const char* hint = Translated("Select units, then tap 1");
+            const float w = Hud_Text_Width(hint, size) + size;
+            const Render3D::Rect plate = {x + radius + size * 0.4f, y - Touch_Place.Step - size * 0.85f, w, size * 1.7f}; // Above the help of the start.
+            Hud_Plate(plate, size * 0.25f);
+            Hud_Text(plate.X + w / 2, plate.Y + plate.H / 2, size, INK, hint, 0);
+        }
         if (i == Held && i >= ADD) { // Says what it is before the finger lets go.
             const float size = 3.4f * Touch_Place.Unit;
             const char* name = i == ADD ? Translated("New group") : i == MORE ? Translated("More orders") : Touch_Bar_Order_Name(i - HOME);
