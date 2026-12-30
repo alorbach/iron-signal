@@ -310,12 +310,23 @@ bool Selection_Is_Group()
     return group != -1;
 }
 
-// The first group without units, or -1.
+template <class LIST> bool Any_Left_In_Group(LIST& list, int group)
+{
+    for (int index = 0; index < list.Count(); index++) {
+        FootClass* object = list.Ptr(index);
+        if (object != NULL && !object->IsInLimbo && object->Group == group && object->House->IsPlayerControl && !object->Is_Selected_By_Player()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The first group that nobody is left in once the selection leaves it, or -1. So groups 1 and 2 put together become 1, not 3.
 int Free_Group()
 {
-    bool selected;
     for (int group = 0; group < 4; group++) {
-        if (!Group_Exists(group, selected)) {
+        if (!Any_Left_In_Group(Units, group) && !Any_Left_In_Group(Infantry, group) && !Any_Left_In_Group(Vessels, group)
+            && !Any_Left_In_Group(Aircraft, group)) {
             return group;
         }
     }

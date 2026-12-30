@@ -53,7 +53,7 @@ before the first mission. It shows every step with an arrow, on the phone for fi
 | | |
 | --- | --- |
 | **1** | Your groups, up to four. The **1** is always there: while it is pale, a tap on it stores the present selection. Tap a number to call the group, tap again to see where it is. **Hold** it to store the present selection there instead. |
-| **2** | Plus: makes the selected units a new group |
+| **2** | Plus: makes the selected units a new group. If whole groups are selected, it puts them together under the lowest number. |
 | **3** | Back to the base; select everybody in view |
 | **4** | Three dots: more orders for the selected units |
 | **5** | The orders behind it: stop, guard the area, scatter, force an attack, force a move |

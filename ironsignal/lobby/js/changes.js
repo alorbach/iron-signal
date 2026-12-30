@@ -12,6 +12,13 @@ export const KINDS = ['balance', 'added', 'fixed'];
 
 export const CHANGES = [
   {
+    version: 53,
+    fixed: [
+      { de: 'Wer auf Handy oder Tablet ganze Gruppen auswählt und das Plus antippt, behält deren kleinste Nummer: Aus 1 und 2 wird 1. Bisher wurde daraus 3, und die 1 stand leer daneben.',
+        en: 'If you select whole groups on a phone or tablet and tap the plus, they keep their lowest number: 1 and 2 become 1. Until now they became 3, with an empty 1 beside it.' },
+    ],
+  },
+  {
     version: 52,
     date: '2026-12-30',
     added: [

@@ -63,7 +63,8 @@ These do not change the simulation:
   zoom limits are the same everywhere.
 - Touch players get buttons for the keys of computer players: groups 1 to 4 (the first one always
   shows, and a tap stores the selection in it while it is empty; the plus stores the selection as
-  the next free one, holding a number replaces it), home, select all and, behind
+  the next free one, or puts whole groups together under their lowest number; holding a number
+  replaces it), home, select all and, behind
   the three dots, stop, guard, scatter, force attack and force move. The buttons press the same
   keys, so the orders are the same.
 - Selecting never takes units in unexplored land. In the original a frame or "select all in view"
