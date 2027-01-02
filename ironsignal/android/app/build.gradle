@@ -34,7 +34,7 @@ android {
         applicationId 'org.ironsignal.game'
         minSdk 26
         targetSdk 36
-        versionCode 53
+        versionCode 54
         versionName '0.1'
         resValue 'string', 'default_server', onlineServer
         resValue 'string', 'game_files', gameFiles

@@ -12,6 +12,14 @@ export const KINDS = ['balance', 'added', 'fixed'];
 
 export const CHANGES = [
   {
+    version: 54,
+    date: '2027-01-02',
+    fixed: [
+      { de: 'Die Links zu GitHub führen zur neuen Adresse des Projekts. Am Spiel selbst hat sich nichts geändert.',
+        en: 'The links to GitHub lead to the new address of the project. The game itself has not changed.' },
+    ],
+  },
+  {
     version: 53,
     date: '2026-12-31',
     fixed: [
