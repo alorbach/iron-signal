@@ -5,7 +5,7 @@ import { h, sheet } from './ui.js';
 import { platform } from './platform.js';
 import { KINDS, released } from './changes.js';
 
-const REPOSITORY = 'https://github.com/alorbach/iron-signal';
+const REPOSITORY = 'https://github.com/xcodez-games/iron-signal';
 const day = date => new Date(date + 'T00:00:00Z').toLocaleDateString(locale, { dateStyle: 'long', timeZone: 'UTC' });
 
 // The app shows no other pages, the browser of the device does.

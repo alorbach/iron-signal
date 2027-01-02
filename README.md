@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://ironsignal.xcodez.de"><b>▶ Play in the browser</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/alorbach/iron-signal/releases/latest"><b>Android app</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/xcodez-games/iron-signal/releases/latest"><b>Android app</b></a> &nbsp;·&nbsp;
   <a href="docs/guide.md"><b>Player's guide</b></a> &nbsp;·&nbsp;
   <a href="docs/anleitung.md"><b>Spielanleitung (Deutsch)</b></a>
 </p>
@@ -51,14 +51,14 @@ And why now? Well, it was the end of the year, there were a whole lot of AI toke
 | --- | --- |
 | Computer | Open [ironsignal.xcodez.de](https://ironsignal.xcodez.de) in a current browser. Nothing to install. |
 | iPhone, iPad | The same page in Safari 16.4 or newer. |
-| Android | The same page in the browser, or the [app](https://github.com/alorbach/iron-signal/releases/latest) (Android 8 or newer, 64 bit). |
+| Android | The same page in the browser, or the [app](https://github.com/xcodez-games/iron-signal/releases/latest) (Android 8 or newer, 64 bit). |
 
 You only need an account to play online (from the age of 16) or to take your campaign progress to another device. Everything else works without
 signing in. The [player's guide](docs/guide.md) explains the rest, with pictures.
 
 Our own age rating: 12 and up, because of the war theme, violence against fantasy enemies and the online chat.
 
-Something broken, or an idea? Please open an [issue](https://github.com/alorbach/iron-signal/issues) and name your device, your browser and the
+Something broken, or an idea? Please open an [issue](https://github.com/xcodez-games/iron-signal/issues) and name your device, your browser and the
 version.
 
 ## For developers

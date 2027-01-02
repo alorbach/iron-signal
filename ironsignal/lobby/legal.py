@@ -20,7 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEXTS = {"imprint": "impressum", "privacy": "datenschutz"}
-REPOSITORY = "https://github.com/alorbach/iron-signal"
+REPOSITORY = "https://github.com/xcodez-games/iron-signal"
 OPENAL = "https://github.com/kcat/openal-soft/archive/refs/tags/1.24.3.tar.gz"  # The version of android/fetch-deps.sh.
 # Name of the part, where it is used, licence, file.
 PARTS = [

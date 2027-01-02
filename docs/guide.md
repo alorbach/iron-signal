@@ -17,7 +17,7 @@ The pictures show version 47.
 
 - **In the browser:** open [ironsignal.xcodez.de](https://ironsignal.xcodez.de). The first visit loads the game data, after that it goes faster.
 - **On Android as an app:** follow the link at the lower right of the first page, or take `iron-signal.apk` from the
-  [latest release](https://github.com/alorbach/iron-signal/releases/latest). Android asks once whether your browser may install apps. The app
+  [latest release](https://github.com/xcodez-games/iron-signal/releases/latest). Android asks once whether your browser may install apps. The app
   tells you when there is a new version and updates itself when you tap the button. The first time you allow it to install apps. It also plays single player without a connection; some music and the narration are missing then.
 - **On a phone:** hold it sideways to play. The iPhone cannot fill the whole screen in the browser, which does no harm.
 - **What is new?** The **changelog** at the bottom of the first page lists what changed from version to version, the balance included.
@@ -283,7 +283,7 @@ You need a Google account and have to be at least 16. The others only see the pl
 | The app does not install | Android 8 or newer with 64 bit is needed, and the permission to install apps from the browser. |
 | "Other version" in the lobby | Reload the page or update the app. Both players need the same version. |
 
-Did not find it here? Ask in an [issue](https://github.com/alorbach/iron-signal/issues).
+Did not find it here? Ask in an [issue](https://github.com/xcodez-games/iron-signal/issues).
 
 ---
 

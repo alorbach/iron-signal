@@ -1,7 +1,7 @@
 # Iron Signal for Android
 
 The game as an app for `arm64-v8a`, application id `org.ironsignal.game`, from Android 8 (minSdk 26), target and compile SDK 36, 16 KB
-page alignment. Players find the finished app under [Releases](https://github.com/alorbach/iron-signal/releases/latest); the
+page alignment. Players find the finished app under [Releases](https://github.com/xcodez-games/iron-signal/releases/latest); the
 [player's guide](../../docs/guide.md) explains the controls. This page is about building it.
 
 ## Build
